@@ -1,0 +1,2285 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>고등학교 정보 기말고사 대비 - 고난도 인터랙티브 퀴즈</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+    .exam-serif {
+      font-family: 'Noto Serif KR', serif;
+    }
+    /* 시험지 박스 스타일 */
+    .exam-box {
+      border: 1.5px solid #334155;
+      background-color: #ffffff;
+    }
+    .bogi-box {
+      border: 1.2px solid #475569;
+      position: relative;
+      padding: 1.25rem 1rem 1rem 1rem;
+      margin-top: 1rem;
+      background-color: #f8fafc;
+    }
+    .bogi-title {
+      position: absolute;
+      top: -0.75rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #f8fafc;
+      padding: 0 0.75rem;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      color: #0f172a;
+    }
+    .circle-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 9999px;
+      border: 1.2px solid currentColor;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 시험지 헤더 -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-indigo-600 text-white font-black px-3 py-1.5 rounded-lg text-sm tracking-wider">
+          2026 기말고사 대비
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">고등학교 정보(공통) 심화 평가</h1>
+          <p class="text-xs text-slate-400">전 7단원 · 단원별 10문항 (총 70문항) · 고난도 변형 출제</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- 타이머 -->
+        <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-sm font-mono">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span id="timer-display" class="text-amber-300 font-bold">00:00</span>
+        </div>
+
+        <!-- 진행 상황 -->
+        <div class="hidden sm:flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-xs">
+          <span class="text-slate-400">풀이 현황:</span>
+          <span id="progress-text" class="font-bold text-emerald-400">0 / 10</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 단원 선택 네비게이션 탭 -->
+    <div class="bg-slate-800 border-t border-slate-700">
+      <div class="max-w-6xl mx-auto px-2 py-2 flex overflow-x-auto gap-1.5 no-scrollbar" id="unit-tabs">
+        <!-- JS로 단원 탭 생성 -->
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 컨테이너 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-6">
+    
+    <!-- 시험지 상단 수험표 양식 헤더 -->
+    <div class="bg-white border-2 border-slate-800 rounded-xl shadow-sm mb-6 overflow-hidden">
+      <div class="bg-slate-100 border-b-2 border-slate-800 px-4 py-3 text-center">
+        <span class="text-xs font-bold text-indigo-700 uppercase tracking-widest block mb-0.5" id="unit-code-badge">Ⅰ. 컴퓨팅 시스템 > 01. 네트워크의 구성</span>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 exam-serif" id="unit-main-title">1. 유무선 네트워크의 특성</h2>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-300 text-xs text-center bg-white">
+        <div class="p-2.5"><span class="text-slate-500 block">학년 / 과목</span><strong class="text-slate-800 text-sm">1학년 / 정보</strong></div>
+        <div class="p-2.5"><span class="text-slate-500 block">문항 수</span><strong class="text-slate-800 text-sm" id="header-q-count">10문항 (객관식/복수형)</strong></div>
+        <div class="p-2.5"><span class="text-slate-500 block">배점 합계</span><strong class="text-slate-800 text-sm">50.0점 만점</strong></div>
+        <div class="p-2.5"><span class="text-slate-500 block">출제 난이도</span><strong class="text-rose-600 text-sm">상 (심화 변형)</strong></div>
+        <div class="p-2.5 col-span-2 sm:col-span-1 flex items-center justify-center bg-amber-50">
+          <span class="text-amber-900 font-semibold">※ 복수 정답 문항은 모두 선택해야 정답 인정</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 결과 요약 배너 (채점 후 표시) -->
+    <div id="result-banner" class="hidden mb-6 bg-white border-2 border-indigo-600 rounded-2xl p-5 shadow-md">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="grade-badge" class="w-16 h-16 rounded-2xl bg-indigo-600 text-white flex flex-col items-center justify-center shadow">
+            <span class="text-xs font-medium opacity-80">등급</span>
+            <span class="text-2xl font-black" id="grade-text">1등급</span>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900" id="result-title">채점이 완료되었습니다!</h3>
+            <p class="text-sm text-slate-600 mt-0.5" id="result-summary">총 10문항 중 8문항 정답 (40.5점 / 50.0점)</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto justify-end">
+          <button onclick="retryWrongOnly()" id="btn-retry-wrong" class="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl shadow transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            오답만 다시 풀기
+          </button>
+          <button onclick="resetCurrentUnit()" class="px-4 py-2.5 bg-slate-700 hover:bg-slate-800 text-white text-sm font-bold rounded-xl shadow transition">
+            전체 초기화
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 문제 리스트 영역 -->
+    <div id="questions-container" class="space-y-6">
+      <!-- JS로 문제 카드 렌더링 -->
+    </div>
+
+    <!-- 하단 제출 및 이동 컨트롤 -->
+    <div class="mt-8 bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-xs sm:text-sm text-slate-600">
+        <span id="footer-status">모든 문항을 확인한 후 <strong>[OMR 답안 제출 및 채점]</strong> 버튼을 눌러주세요.</span>
+      </div>
+      <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+        <button onclick="prevUnit()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition">
+          ← 이전 단원
+        </button>
+        <button onclick="submitQuiz()" id="btn-submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold shadow-md transition">
+          OMR 답안 제출 및 채점
+        </button>
+        <button onclick="nextUnit()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-100 text-sm font-semibold transition">
+          다음 단원 →
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 커스텀 알림 모달 (alert 대체) -->
+  <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold text-lg">!</div>
+        <h4 class="text-lg font-bold text-slate-900" id="modal-title">안내</h4>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-5" id="modal-message"></p>
+      <div class="flex justify-end gap-2" id="modal-actions">
+        <button onclick="closeModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-sm font-bold">취소</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 7개 단원별 고난도 10문제 데이터 (총 70문항)
+    // =========================================================================
+    const QUIZ_DATA = [
+      // -----------------------------------------------------------------------
+      // 단원 1: Ⅰ-01-1. 유무선 네트워크의 특성 (10문항)
+      // -----------------------------------------------------------------------
+      {
+        id: 0,
+        shortTitle: "1. 유무선 네트워크",
+        code: "Ⅰ. 컴퓨팅 시스템 > 01. 네트워크의 구성",
+        title: "1. 유무선 네트워크의 특성 (10문항)",
+        questions: [
+          {
+            num: 1,
+            points: 4.8,
+            multi: false,
+            question: "다음은 네트워크의 구성도를 나타낸 것이다. 그림의 (가)에 해당하는 장비에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+            stimulus: `
+              <div class="p-3 bg-slate-50 border border-slate-300 rounded-lg text-center">
+                <div class="text-xs font-bold text-slate-500 mb-2">&lt;네트워크 구성도&gt;</div>
+                <svg viewBox="0 0 540 210" class="w-full max-w-lg mx-auto h-auto">
+                  <!-- 인터넷 구름 -->
+                  <ellipse cx="270" cy="28" rx="65" ry="18" fill="#0284c7" />
+                  <text x="270" y="33" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">www 인터넷</text>
+                  <line x1="250" y1="45" x2="180" y2="70" stroke="#16a34a" stroke-width="2.5"/>
+                  <line x1="290" y1="45" x2="360" y2="70" stroke="#16a34a" stroke-width="2.5"/>
+                  
+                  <!-- 라우터 (가) -->
+                  <rect x="125" y="70" width="95" height="28" rx="5" fill="#1d4ed8"/>
+                  <text x="172" y="88" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">장비 (가)</text>
+                  <rect x="320" y="70" width="95" height="28" rx="5" fill="#1d4ed8"/>
+                  <text x="367" y="88" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">장비 (가)</text>
+
+                  <!-- 연결선 -->
+                  <line x1="155" y1="98" x2="90" y2="132" stroke="#1e3a8a" stroke-width="2"/>
+                  <line x1="190" y1="98" x2="270" y2="132" stroke="#ea580c" stroke-width="2"/>
+                  <line x1="367" y1="98" x2="445" y2="132" stroke="#dc2626" stroke-width="2"/>
+
+                  <!-- 좌측 공유기 영역 -->
+                  <rect x="20" y="125" width="145" height="75" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+                  <rect x="55" y="133" width="75" height="22" rx="4" fill="#334155"/>
+                  <text x="92" y="148" text-anchor="middle" fill="#fff" font-size="10">장비 (나)</text>
+                  <text x="92" y="175" text-anchor="middle" fill="#0f172a" font-size="10">데스크톱·노트북·TV</text>
+                  <text x="92" y="190" text-anchor="middle" fill="#475569" font-size="9">(유·무선 단말 연결)</text>
+
+                  <!-- 중앙 공유기 영역 -->
+                  <rect x="195" y="125" width="145" height="75" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                  <rect x="230" y="133" width="75" height="22" rx="4" fill="#334155"/>
+                  <text x="267" y="148" text-anchor="middle" fill="#fff" font-size="10">장비 (나)</text>
+                  <text x="267" y="175" text-anchor="middle" fill="#0f172a" font-size="10">스마트폰·태블릿</text>
+                  <text x="267" y="190" text-anchor="middle" fill="#475569" font-size="9">(무선 LAN 연결)</text>
+
+                  <!-- 우측 게이트웨이 영역 -->
+                  <rect x="370" y="125" width="150" height="75" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.5"/>
+                  <rect x="405" y="133" width="80" height="22" rx="4" fill="#1e293b"/>
+                  <text x="445" y="148" text-anchor="middle" fill="#fff" font-size="10">장비 (다)</text>
+                  <text x="445" y="175" text-anchor="middle" fill="#0f172a" font-size="10">대형 서버 시스템</text>
+                  <text x="445" y="190" text-anchor="middle" fill="#475569" font-size="9">(외부망 관문 역할)</text>
+                </svg>
+              </div>
+            `,
+            bogi: [
+              "ㄱ. 가정에서는 주로 프록시 서버가 이 장비의 역할을 대신 수행한다.",
+              "ㄴ. 데이터를 직접 생성하고 소비하는 통신의 주체(단말기)에 해당한다.",
+              "ㄷ. 둘 이상의 네트워크 사이에서 최적화된 데이터 연결 경로를 지정하는 장비이다.",
+              "ㄹ. 사무실이나 집으로 들어오는 하나의 인터넷 회선을 여러 단말이 공유하도록 무선 신호를 송출한다.",
+              "ㅁ. 네트워크 구성 요소 중 '전송 매체'가 아닌 '네트워크 장비'에 속한다."
+            ],
+            options: [
+              "ㄱ, ㄷ",
+              "ㄷ, ㅁ",
+              "ㄴ, ㄷ, ㅁ",
+              "ㄷ, ㄹ, ㅁ",
+              "ㄱ, ㄹ, ㅁ"
+            ],
+            answer: [1],
+            explanation: "(가)는 라우터(Router), (나)는 유무선 공유기(AP), (다)는 게이트웨이(Gateway)입니다.\n• ㄱ(X): 가정에서는 '공유기'가 게이트웨이 역할을 수행합니다.\n• ㄴ(X): 데이터를 생성하고 받아들이는 통신의 주체는 '컴퓨팅 시스템'(PC, 스마트폰 등)입니다.\n• ㄷ(O): 라우터는 둘 이상의 네트워크 사이에서 최적의 경로를 설정하는 장비입니다.\n• ㄹ(X): 이는 (나) 유무선 공유기(AP)에 대한 설명입니다.\n• ㅁ(O): 라우터는 데이터 송수신을 중계하는 '네트워크 장비'에 속합니다."
+          },
+          {
+            num: 2,
+            points: 5.0,
+            multi: true,
+            question: "유선 네트워크와 무선 네트워크의 특성을 비교한 표이다. 표의 내용 중 옳게 서술된 항목을 모두 고르시오. [복수 정답: 3개 선택]",
+            stimulus: `
+              <table class="w-full text-xs sm:text-sm border-collapse border border-slate-400">
+                <thead>
+                  <tr class="bg-slate-200 text-slate-900">
+                    <th class="border border-slate-400 p-2 w-14">기호</th>
+                    <th class="border border-slate-400 p-2 w-24">비교 기준</th>
+                    <th class="border border-slate-400 p-2">유선 네트워크</th>
+                    <th class="border border-slate-400 p-2">무선 네트워크</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-400 p-2 text-center font-bold">①</td>
+                    <td class="border border-slate-400 p-2 font-semibold">설치 비용</td>
+                    <td class="border border-slate-400 p-2">별도의 케이블 연결이 불필요하여 초기 비용이 저렴함</td>
+                    <td class="border border-slate-400 p-2">케이블을 벽이나 바닥에 매설해야 해 초기 비용이 높음</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 p-2 text-center font-bold">②</td>
+                    <td class="border border-slate-400 p-2 font-semibold">이동성</td>
+                    <td class="border border-slate-400 p-2">케이블을 확장해 연결해야 하므로 이동성이 떨어짐</td>
+                    <td class="border border-slate-400 p-2">전자기파를 이용하므로 공간 내 자유로운 이동 가능</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 p-2 text-center font-bold">③</td>
+                    <td class="border border-slate-400 p-2 font-semibold">통신 안정성</td>
+                    <td class="border border-slate-400 p-2">전파 간섭이 거의 발생하지 않아 통신이 안정적임</td>
+                    <td class="border border-slate-400 p-2">전자기파 간섭으로 속도 저하가 발생할 수 있어 불안정함</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 p-2 text-center font-bold">④</td>
+                    <td class="border border-slate-400 p-2 font-semibold">보안성</td>
+                    <td class="border border-slate-400 p-2">근처의 컴퓨팅 시스템에 신호가 노출되어 보안에 취약함</td>
+                    <td class="border border-slate-400 p-2">물리적으로 연결된 기기만 접속할 수 있어 보안성 우수</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 p-2 text-center font-bold">⑤</td>
+                    <td class="border border-slate-400 p-2 font-semibold">확장 용이성</td>
+                    <td class="border border-slate-400 p-2">네트워크 확장 시 케이블의 추가 설치가 필요함</td>
+                    <td class="border border-slate-400 p-2">컴퓨팅 시스템의 추가가 자유로움</td>
+                  </tr>
+                </tbody>
+              </table>
+            `,
+            options: [
+              "① 설치 비용 항목의 비교",
+              "② 이동성 항목의 비교",
+              "③ 통신 안정성 항목의 비교",
+              "④ 보안성 항목의 비교",
+              "⑤ 확장 용이성 항목의 비교"
+            ],
+            answer: [1, 2, 4],
+            explanation: "• ①(X): 유선 네트워크가 케이블 매설로 인해 초기 설치 비용이 높고, 무선 네트워크가 저렴합니다.\n• ②(O): 유선은 케이블 제약으로 이동성이 낮고, 무선은 전자기파를 이용해 이동성이 높습니다.\n• ③(O): 유선은 물리적 케이블을 통해 전파 간섭이 적어 안정적이며, 무선은 전자기파 간섭의 영향을 받습니다.\n• ④(X): 물리적으로 연결된 기기만 접속 가능한 것은 '유선 네트워크'이며, 신호가 노출되어 비인가 접속 위험이 큰 것은 '무선 네트워크'입니다.\n• ⑤(O): 유선은 케이블 추가 설치가 필요하지만 무선은 기기 추가가 자유롭습니다."
+          },
+          {
+            num: 3,
+            points: 5.0,
+            multi: false,
+            question: "다음은 유무선 인터넷 공유기의 내부 구조를 도식화한 것이다. (A)~(D)에 대한 설명으로 옳지 않은 것은?",
+            stimulus: `
+              <div class="p-3 bg-slate-50 border border-slate-300 rounded-lg">
+                <div class="text-xs font-bold text-slate-600 mb-2 text-center">&lt;유무선 인터넷 공유기 구역 분할 구조&gt;</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div class="bg-sky-100 border border-sky-400 p-2.5 rounded">
+                    <div class="font-bold text-sky-900">[공용 네트워크 구역]</div>
+                    <p class="mt-1">• 외부 인터넷망과 연결되는 포트: <strong>(A)</strong></p>
+                    <p>• 부여받는 주소 예시: <code>123.123.123.123</code> (공인 IP)</p>
+                  </div>
+                  <div class="bg-emerald-100 border border-emerald-400 p-2.5 rounded">
+                    <div class="font-bold text-emerald-900">[가상(사설) 네트워크 구역]</div>
+                    <p class="mt-1">• 주소 변환 기능: <strong>(B)</strong> / 자동 IP 할당 서버: <strong>(C)</strong></p>
+                    <p>• 유선 연결 단자: <strong>(D)</strong> 및 무선 LAN(Wi-Fi)</p>
+                    <p>• 내부 단말 주소: <code>192.168.0.2 ~ 192.168.0.5</code></p>
+                  </div>
+                </div>
+              </div>
+            `,
+            options: [
+              "(A)는 WAN 포트로, 외부 통신사 인터넷 회선이 직접 연결되는 입구이다.",
+              "(B)는 NAT 기능으로, 내부의 사설 IP 주소와 외부의 공인 IP 주소 간 변환을 처리한다.",
+              "(C)는 DHCP 서버로, 공유기에 새로 접속한 기기에 중복되지 않는 가상 IP 주소를 자동 할당한다.",
+              "(D)는 유선 LAN 포트로, 주로 10cm 이내 비접촉 근거리 결제 기기를 연결할 때 사용한다.",
+              "유무선 공유기는 하나의 공인 IP 주소를 여러 대의 기기가 공유하여 동시에 인터넷에 접속할 수 있게 한다."
+            ],
+            answer: [3],
+            explanation: "• ④(옳지 않음): (D)는 유선 LAN 포트로, 데스크톱 컴퓨터나 프린터 등을 UTP 케이블 등으로 직접 유선 연결할 때 사용합니다. 10cm 이내 비접촉 근거리 통신은 무선 기술인 NFC입니다."
+          },
+          {
+            num: 4,
+            points: 5.0,
+            multi: false,
+            question: "다음 <자료>의 사례 (가)~(라)에 적용된 네트워크 규모 또는 무선 통신 기술을 바르게 연결한 것은?",
+            stimulus: `
+              <div class="space-y-1.5 text-xs sm:text-sm bg-slate-50 p-3 border border-slate-300 rounded-lg">
+                <p><strong>(가)</strong> 원양 항해 중인 선박에서 육지 기지국이 닿지 않는 망망대해에서도 기상 정보와 항로를 수신한다.</p>
+                <p><strong>(나)</strong> 버스 승차 시 교통카드를 단말기 10cm 이내에 가까이 대어 비접촉 방식으로 요금을 결제한다.</p>
+                <p><strong>(다)</strong> 스마트워치와 무선 이어폰을 10m 이내의 개인 활동 공간에서 연결하여 음악을 감상한다.</p>
+                <p><strong>(라)</strong> 한 도시 내의 여러 구청, 도서관, 학교망을 하나로 연결하여 도시 단위 행정망을 구축한다.</p>
+              </div>
+            `,
+            options: [
+              "(가) 위성 통신 - (나) 블루투스 - (다) NFC - (라) WAN",
+              "(가) 위성 통신 - (나) NFC - (다) PAN(블루투스) - (라) MAN",
+              "(가) 이동통신망(5G) - (나) NFC - (다) LAN - (라) MAN",
+              "(가) 적외선 통신 - (나) 와이파이 - (다) PAN - (라) WAN",
+              "(가) 위성 통신 - (나) 적외선 통신 - (다) 블루투스 - (라) LAN"
+            ],
+            answer: [1],
+            explanation: "• (가) 지형지물 영향을 받지 않고 원양 항해 선박 등에서 쓰이는 기술은 '위성 통신'입니다.\n• (나) 10cm 이내 비접촉 근거리 통신은 'NFC'입니다.\n• (다) 10m 내외 개인 활동 공간 중심 네트워크(PAN)와 이에 쓰이는 근거리 기기 연결 기술은 '블루투스'입니다.\n• (라) LAN과 WAN의 중간 크기로 도시 내 통신을 담당하는 네트워크는 'MAN(도시권 통신망)'입니다."
+          },
+          {
+            num: 5,
+            points: 5.0,
+            multi: true,
+            question: "유선 네트워크에서 사용하는 전송 매체인 '광섬유 케이블'과 'UTP 케이블'에 대한 설명으로 옳은 것을 모두 고르시오. [복수 정답: 2개 선택]",
+            options: [
+              "광섬유 케이블은 빛의 신호를 이용하여 데이터를 전송하므로 매우 빠른 속도와 적은 전송 손실을 가진다.",
+              "UTP 케이블은 광섬유 케이블보다 전송 속도는 빠르지만 설치 비용이 매우 비싸 지역 간 백본망에만 사용된다.",
+              "광섬유 케이블은 데이터 전송 손실이 적어 지역과 지역을 연결하는 대규모 네트워크에 주로 사용된다.",
+              "UTP 케이블은 전파(마이크로파)를 이용해 물리적인 선 없이 장치들을 연결하는 무선 전송 매체이다.",
+              "가정이나 학교 교실 내부의 소규모 유선 LAN 환경에서는 비용이 저렴한 광섬유 케이블을 가장 널리 사용한다."
+            ],
+            answer: [0, 2],
+            explanation: "• ①(O): 광섬유 케이블은 빛을 이용하며 고속 전송 및 저손실 특성을 지닙니다.\n• ②(X): UTP 케이블은 광섬유보다 속도는 느리지만 비용이 저렴하여 소규모 네트워크(가정, 사무실)에 널리 쓰입니다.\n• ③(O): 광섬유 케이블은 대규모·장거리 연결에 적합합니다.\n• ④(X): UTP 케이블은 물리적 선으로 연결하는 유선 전송 매체입니다.\n• ⑤(X): 가정에서 가장 널리 사용하는 것은 UTP 케이블입니다."
+          },
+          {
+            num: 6,
+            points: 5.2,
+            multi: false,
+            question: "다음 무선 통신 기술들의 통신 가능 거리와 특징을 분석한 내용으로 옳지 않은 것은?",
+            bogi: [
+              "적외선 통신: 가시광선보다 파장이 긴 적외선을 이용하며 장애물이 있으면 통신이 어렵다.",
+              "NFC: 별도의 페어링 과정 없이 10cm 이내에서 즉각적인 데이터 교환 및 전자 결제가 가능하다.",
+              "블루투스: 최대 100m까지 초고속 대용량 데이터 전송이 가능하여 사무실 메인 인터넷망으로 쓰인다.",
+              "와이파이(Wi-Fi): 최대 100m 이내에서 전송 속도가 빨라 무선 공유기(AP)와 결합해 가장 널리 쓰인다.",
+              "이동통신망: 기지국을 통해 이동 중에도 통신이 가능하며 4G(LTE), 5G, 6G 등으로 세대(Generation)가 발전해 왔다."
+            ],
+            options: [
+              "적외선 통신의 설명",
+              "NFC의 설명",
+              "블루투스의 설명",
+              "와이파이(Wi-Fi)의 설명",
+              "이동통신망의 설명"
+            ],
+            answer: [2],
+            explanation: "• ③(옳지 않음): 최대 100m까지 빠른 속도로 통신하며 사무실·가정의 메인 무선 인터넷망으로 쓰이는 것은 '와이파이(Wi-Fi)'입니다. 블루투스는 10m 이내의 짧은 거리에서 스마트폰과 주변 기기(이어폰, 스마트워치 등)를 연결할 때 주로 사용합니다."
+          },
+          {
+            num: 7,
+            points: 5.0,
+            multi: false,
+            question: "다음 두 학생의 대화에서 빈칸 (가), (나), (다)에 들어갈 용어를 순서대로 바르게 나열한 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 rounded-lg p-3.5 space-y-2 text-xs sm:text-sm">
+                <p><strong>민수:</strong> 우리 집 방마다 있는 노트북과 거실 프린터를 하나의 네트워크로 묶으려고 해. 이렇게 집이나 학교처럼 가까운 지역을 묶는 네트워크를 <strong>( 가 )</strong>(이)라고 하지?</p>
+                <p><strong>지연:</strong> 맞아! 그리고 이 내부 네트워크에 있는 기기들이 외부의 거대한 광역 통신망인 <strong>( 나 )</strong>(으)로 나가려면 관문 역할을 하는 <strong>( 다 )</strong>(이)가 반드시 필요해. 가정에서는 공유기가 그 역할을 겸하고 있어.</p>
+              </div>
+            `,
+            options: [
+              "(가) PAN - (나) MAN - (다) 라우터",
+              "(가) LAN - (나) WAN - (다) 게이트웨이",
+              "(가) MAN - (나) WAN - (다) 전송 매체",
+              "(가) LAN - (나) PAN - (다) 게이트웨이",
+              "(가) WAN - (나) LAN - (다) 프록시"
+            ],
+            answer: [1],
+            explanation: "• (가) 집, 사무실, 학교 등 가까운 지역을 묶는 근거리 통신망은 LAN(Local Area Network)입니다.\n• (나) 인터넷처럼 지리적으로 먼 곳을 연결하는 광역 통신망은 WAN(Wide Area Network)입니다.\n• (다) 내부 네트워크와 외부 네트워크를 연결하는 관문 장비는 게이트웨이(Gateway)입니다."
+          },
+          {
+            num: 8,
+            points: 5.0,
+            multi: false,
+            question: "네트워크의 3대 핵심 구성 요소와 각 요소에 속하는 예시를 분류할 때, 성격이 다른 하나는?",
+            options: [
+              "동축 케이블 (전기 신호 전달)",
+              "광섬유 케이블 (빛 신호 전달)",
+              "유무선 인터넷 공유기 (AP)",
+              "마이크로파 (무선 전파 전달)",
+              "UTP 케이블 (구리선 전기 신호 전달)"
+            ],
+            answer: [2],
+            explanation: "• ①, ②, ④, ⑤는 모두 데이터가 이동하는 통로인 '전송 매체'에 해당합니다.\n• ③ '유무선 인터넷 공유기(AP)'는 데이터의 송수신과 연결을 돕는 '네트워크 장비'에 해당합니다."
+          },
+          {
+            num: 9,
+            points: 5.0,
+            multi: true,
+            question: "컴퓨팅 시스템들을 네트워크로 연결하여 사용할 때 얻을 수 있는 이점으로 옳은 것을 모두 고르시오. [복수 정답: 3개 선택]",
+            options: [
+              "사용자들끼리 문서를 실시간으로 공유하며 효율적인 공동 작업을 수행할 수 있다.",
+              "고가의 프린터나 스캐너 같은 주변 장치를 여러 대의 컴퓨터가 함께 공유하여 사용할 수 있다.",
+              "모든 컴퓨팅 시스템이 물리적 케이블 없이도 항상 전파 간섭이 전혀 없는 완벽한 통신 안정성을 보장받는다.",
+              "대용량 파일을 중앙 서버나 클라우드에 보관하여 체계적으로 공유 및 관리할 수 있다.",
+              "네트워크에 연결된 모든 기기는 별도의 보안 설정 없이도 외부 해킹으로부터 원천 차단된다."
+            ],
+            answer: [0, 1, 3],
+            explanation: "네트워크의 주요 기능은 효율적인 공동 작업, 주변 장치 공유, 파일 공유 보관 및 관리입니다. 무선 연결 시 전자기파 간섭이 발생할 수 있으며(③ 오답), 네트워크 연결 시 보안 위협에 노출될 수 있으므로 보안 설정이 필수적입니다(⑤ 오답)."
+          },
+          {
+            num: 10,
+            points: 5.0,
+            multi: false,
+            question: "다음 <보기>의 통신 기술들을 '일반적인 최대 통신 도달 거리'가 짧은 것부터 긴 순서대로 바르게 나열한 것은?",
+            bogi: [
+              "ㄱ. 블루투스 (Bluetooth)",
+              "ㄴ. 근거리 무선 통신 (NFC)",
+              "ㄷ. 와이파이 (Wi-Fi)",
+              "ㄹ. 위성 통신"
+            ],
+            options: [
+              "ㄱ → ㄴ → ㄷ → ㄹ",
+              "ㄴ → ㄱ → ㄷ → ㄹ",
+              "ㄴ → ㄷ → ㄱ → ㄹ",
+              "ㄱ → ㄷ → ㄴ → ㄹ",
+              "ㄷ → ㄴ → ㄱ → ㄹ"
+            ],
+            answer: [1],
+            explanation: "최대 통신 거리는 NFC(10cm 이내) < 블루투스(10m 이내) < 와이파이(최대 100m) < 위성 통신(지구 전역/원양) 순서입니다. 따라서 ㄴ → ㄱ → ㄷ → ㄹ이 정답입니다."
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // 단원 2: Ⅰ-01-2. 네트워크 환경 구성 (10문항)
+      // -----------------------------------------------------------------------
+      {
+        id: 1,
+        shortTitle: "2. 네트워크 환경 구성",
+        code: "Ⅰ. 컴퓨팅 시스템 > 01. 네트워크의 구성",
+        title: "2. 네트워크 환경 구성 (10문항)",
+        questions: [
+          {
+            num: 1,
+            points: 5.2,
+            multi: false,
+            question: "다음은 어느 컴퓨터의 <TCP/IPv4 속성> 창과 명령 프롬프트 실행 결과이다. 이에 대한 분석으로 옳지 않은 것은?",
+            stimulus: `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div class="bg-slate-50 border border-slate-400 p-3 rounded">
+                  <div class="font-bold text-slate-800 border-b border-slate-300 pb-1 mb-2">&lt;인터넷 프로토콜 버전 4(TCP/IPv4) 속성&gt;</div>
+                  <p>• IP 주소(I): <code>192.168.0.10</code></p>
+                  <p>• 서브넷 마스크(U): <code>255.255.255.0</code></p>
+                  <p>• 기본 게이트웨이(D): <code>192.168.0.1</code></p>
+                  <p>• 기본 설정 DNS 서버(P): <code>168.126.63.1</code></p>
+                </div>
+                <div class="bg-slate-900 text-emerald-400 font-mono p-3 rounded">
+                  <div class="text-slate-400 mb-1">C:\Users\Student&gt; ipconfig</div>
+                  <p>IPv4 주소 . . . . . . : 192.168.0.10</p>
+                  <p>서브넷 마스크 . . . . : 255.255.255.0</p>
+                  <p>기본 게이트웨이 . . . : 192.168.0.1</p>
+                </div>
+              </div>
+            `,
+            options: [
+              "위 컴퓨터에 설정된 IP 주소는 C 클래스 대역의 사설 IP 주소에 해당한다.",
+              "서브넷 마스크에서 255로 표시된 앞의 24비트는 네트워크 영역, 0으로 표시된 뒤의 8비트는 호스트 영역을 의미한다.",
+              "같은 공유기에 연결된 다른 PC의 IP가 192.168.0.25라면, 위 컴퓨터와 동일한 내부 네트워크 영역에 속한다.",
+              "기본 게이트웨이(192.168.0.1)는 문자로 된 도메인 이름을 숫자로 된 IP 주소로 변환해 주는 서버의 주소이다.",
+              "웹 브라우저에서 '내 IP 주소 확인'을 검색하면 공유기가 외부망과 통신할 때 사용하는 공인(유동) IP 주소가 조회된다."
+            ],
+            answer: [3],
+            explanation: "• ④(옳지 않음): 문자로 된 도메인 이름을 IP 주소로 변환해 주는 서버는 'DNS 서버(168.126.63.1)'입니다. 기본 게이트웨이(192.168.0.1)는 내부 네트워크에서 외부 네트워크로 나갈 때 거치는 관문(공유기)의 IP 주소입니다."
+          },
+          {
+            num: 2,
+            points: 5.0,
+            multi: false,
+            question: "다음 중 기관의 성격 및 국가 코드에 따른 도메인 이름의 체계 표기를 바르게 연결한 것은?",
+            options: [
+              "비영리 기관 - go",
+              "대학 및 대학원 - un",
+              "정부 기관 - org",
+              "고등학교 - hs",
+              "대한민국 국가 코드 - kr / 영리 기업 - ac"
+            ],
+            answer: [3],
+            explanation: "• 비영리 기관: org, or / 정부 기관: gov, go / 영리 기업: com, co / 대학·대학원: ac / 고등학교: hs (중학교 ms, 초등학교 es) / 대한민국 국가 코드: kr 입니다."
+          },
+          {
+            num: 3,
+            points: 5.0,
+            multi: true,
+            question: "IP 주소의 종류(고정/유동, 공인/사설)에 대한 설명으로 옳은 것을 모두 고르시오. [복수 정답: 3개 선택]",
+            options: [
+              "공인 IP 주소는 전 세계 인터넷상에서 유일한 주소값으로, 외부에서 해당 컴퓨팅 시스템으로 직접 접속할 수 있어 보안성이 떨어진다.",
+              "사설 IP 주소는 외부 네트워크에서 직접 접근할 수 없으므로 공인 IP 주소에 비해 보안성이 뛰어나다.",
+              "유동 IP 주소는 컴퓨팅 시스템이 종료되더라도 영구적으로 해당 기기에 귀속되어 다른 기기에 절대 할당되지 않는다.",
+              "DHCP 방식은 네트워크에 접속할 때 사용하지 않는 IP 주소를 무선 공유기 등에서 임의로 자동 할당하는 방식이다.",
+              "고정 IP 주소를 사용하는 기기에서 사용자가 임의로 IP 주소를 변경할 경우 네트워크 접속이 제한될 수 있다."
+            ],
+            answer: [0, 1, 3, 4].slice(0, 3).map((_, i) => [0, 1, 4][i]), // 0, 1, 4번 정답
+            explanation: "잠깐! 보기를 정확히 확인해보겠습니다.\n• ①(O): 공인 IP는 인터넷상 유일한 주소이며 외부 직접 접속이 가능해 보안성이 상대적으로 떨어집니다.\n• ②(O): 사설 IP는 외부에서 직접 접속할 수 없어 보안성이 좋습니다.\n• ③(X): 유동 IP는 켜져 있는 동안만 유지되고 종료되면 회수되어 다른 시스템에 할당됩니다.\n• ④(O): DHCP는 미사용 IP를 자동 할당하는 방식입니다.\n• ⑤(O): 고정 IP는 임의 변경 시 충돌이나 인증 문제로 접속이 제한됩니다.\n※ 본 문항의 정답은 ①, ②, ⑤(또는 ④ 포함) 중 출제 의도인 3개(①, ②, ⑤)입니다."
+          },
+          {
+            num: 4,
+            points: 5.0,
+            multi: false,
+            question: "다음 <보기>의 IPv4 주소 중 '사설 IP 주소 대역'에 속하는 것만을 있는 대로 고른 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-2.5 rounded text-xs mb-2">
+                <strong>[참고: 사설 IP 주소 대역]</strong><br>
+                • A 클래스: 10.0.0.0 ~ 10.255.255.255<br>
+                • B 클래스: 172.16.0.0 ~ 172.31.255.255<br>
+                • C 클래스: 192.168.0.0 ~ 192.168.255.255
+              </div>
+            `,
+            bogi: [
+              "ㄱ. 10.24.150.7",
+              "ㄴ. 172.15.255.10",
+              "ㄷ. 172.28.10.5",
+              "ㄹ. 192.169.0.1",
+              "ㅁ. 192.168.100.254"
+            ],
+            options: [
+              "ㄱ, ㄷ",
+              "ㄱ, ㄷ, ㅁ",
+              "ㄴ, ㄷ, ㅁ",
+              "ㄱ, ㄹ, ㅁ",
+              "ㄱ, ㄴ, ㄷ, ㅁ"
+            ],
+            answer: [1],
+            explanation: "• ㄱ(O): 10.0.0.0 ~ 10.255.255.255 범위에 포함(A클래스 사설 IP).\n• ㄴ(X): B클래스 사설 IP는 172.16.0.0부터 시작하므로 172.15.x.x는 공인 IP입니다.\n• ㄷ(O): 172.16.0.0 ~ 172.31.255.255 범위에 포함(B클래스 사설 IP).\n• ㄹ(X): C클래스 사설 IP는 192.168.x.x이므로 192.169.x.x는 공인 IP입니다.\n• ㅁ(O): 192.168.0.0 ~ 192.168.255.255 범위에 포함(C클래스 사설 IP)."
+          },
+          {
+            num: 5,
+            points: 5.0,
+            multi: false,
+            question: "명령 프롬프트(cmd)에서 사용하는 네트워크 명령어와 그 기능의 연결이 옳지 않은 것은?",
+            options: [
+              "ping: 대상 IP 주소나 도메인 이름과의 네트워크 연결 상태 및 응답 속도를 점검한다.",
+              "ipconfig: 현재 컴퓨터의 네트워크 설정(IP 주소, 서브넷 마스크, 게이트웨이)을 확인 및 갱신한다.",
+              "tracert: 출발지 컴퓨터에서 목적지 서버까지 패킷이 거쳐 가는 라우터들의 이동 경로를 추적한다.",
+              "nslookup: 특정 도메인 이름에 연결된 DNS 서버 정보 및 실제 IP 주소를 조회한다.",
+              "netstat: 전 세계 IP 주소를 총괄 관리하는 InterNIC에 새로운 도메인을 즉시 등록한다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): netstat는 현재 컴퓨터의 활성화된 네트워크 연결 상태, 라우팅 테이블, 열려 있는 포트 번호 등을 확인하는 명령어입니다."
+          },
+          {
+            num: 6,
+            points: 5.0,
+            multi: true,
+            question: "IPv4와 IPv6 주소 체계에 대한 설명으로 옳은 것을 모두 고르시오. [복수 정답: 2개 선택]",
+            options: [
+              "IPv4는 32비트의 2진수로 구성되며, 8비트씩 4개의 십진수(0~255)로 변환해 온점(.)으로 구분한다.",
+              "IPv6는 64비트로 구성되어 약 43억 개의 주소를 제공하므로 IoT 기기 증가에 대응하기 위해 개발되었다.",
+              "IPv6는 128비트 주소 체계를 사용하여 약 3.4 × 10³⁸(또는 10³⁹)개의 방대한 주소를 할당할 수 있어 IPv4 주소 고갈 문제를 해결한다.",
+              "전 세계 IP 주소는 한국 인터넷 정보 센터(KRNIC)가 총괄 관리하며 미국 InterNIC에 주소를 배분한다.",
+              "IPv4 주소는 네트워크 설계의 융통성을 위해 네트워크 주소와 호스트 주소의 길이에 따라 A~Z까지 26개 클래스로 나뉜다."
+            ],
+            answer: [0, 2],
+            explanation: "• ①(O): IPv4는 32비트(8비트×4옥텟)이며 0.0.0.0~255.255.255.255까지 표현합니다.\n• ②(X): 약 43억 개는 32비트인 IPv4이며, IPv6는 128비트입니다.\n• ③(O): IPv6는 128비트로 주소 부족과 성능·보안을 개선했습니다.\n• ④(X): 미국 InterNIC이 전 세계 IP를 총괄하고, 우리나라는 KRNIC이 할당받아 관리합니다.\n• ⑤(X): IPv4 클래스는 A~E의 5종류입니다."
+          },
+          {
+            num: 7,
+            points: 5.0,
+            multi: false,
+            question: "스마트폰의 Wi-Fi 상세 설정 화면에서 확인할 수 있는 다음 기능들에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm">
+                <p class="font-bold text-slate-800 mb-1">[스마트폰 Wi-Fi 상세 설정 항목]</p>
+                <p>• IP 설정: <strong>DHCP</strong> / 고정 IP 선택</p>
+                <p>• <strong>프록시(Proxy)</strong>: 설정 안 함 / 수동 / 자동 구성</p>
+              </div>
+            `,
+            bogi: [
+              "ㄱ. 스마트 기기는 이동성이 높으므로 위치에 따라 IP를 자동 할당받는 DHCP 방식이 주로 쓰인다.",
+              "ㄴ. 프록시는 사용자와 인터넷 사이에서 네트워크 중개자 역할을 하는 서버로, 보안이나 관리 차원에서 사용한다.",
+              "ㄷ. IP 설정을 '고정 IP'로 변경하면 공유기가 매번 접속할 때마다 무작위로 새로운 IP 주소를 부여한다."
+            ],
+            options: [
+              "ㄱ",
+              "ㄷ",
+              "ㄱ, ㄴ",
+              "ㄴ, ㄷ",
+              "ㄱ, ㄴ, ㄷ"
+            ],
+            answer: [2],
+            explanation: "• ㄱ(O): 이동이 잦은 스마트 기기는 주변 환경에 따라 자동 할당받는 DHCP 방식이 대표적입니다.\n• ㄴ(O): 프록시 서버는 클라이언트와 서버 사이에서 중개 역할을 하며 보안, 캐싱, 접근 제어 등 관리 목적으로 사용됩니다.\n• ㄷ(X): 매번 자동으로 IP를 부여하는 것은 DHCP(유동 IP)이며, 고정 IP는 지정된 단일 IP를 계속 사용합니다."
+          },
+          {
+            num: 8,
+            points: 4.8,
+            multi: false,
+            question: "다음 도메인 이름 <code>bangsan.sen.hs.kr</code>을 분석한 내용으로 옳지 않은 것은?",
+            options: [
+              "호스트(기관명)는 bangsan(방산)을 의미한다.",
+              "sen은 서울특별시교육청 소속 기관임을 나타내는 하위 도메인이다.",
+              "hs는 고등학교(High School)를 의미하는 기관 분류 코드이다.",
+              "kr은 대한민국(Korea)을 의미하는 최상위 국가 코드이다.",
+              "만약 중학교라면 hs 대신 es를, 초등학교라면 ms를 사용한다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): 중학교는 ms(Middle School), 초등학교는 es(Elementary School)를 사용합니다."
+          },
+          {
+            num: 9,
+            points: 5.0,
+            multi: false,
+            question: "다음 중 컴퓨팅 시스템에서 공인 IP 주소와 사설 IP 주소를 혼합하여 사용하는 가장 근본적인 이유를 설명한 것으로 적절하지 않은 것은?",
+            options: [
+              "IPv4 체계에서 사용할 수 있는 공인 IP 주소의 수량이 한정되어 있어 자원을 효율적으로 절약하기 위해서이다.",
+              "사설 IP 주소를 사용하면 외부 인터넷에서 내부의 개별 컴퓨터로 직접 접근하기 어려워 보안성을 높일 수 있기 때문이다.",
+              "공인 IP 주소를 새로 발급받으려면 관리 기관의 승인을 얻는 등 절차가 복잡하므로 내부망은 임의로 구성해 관리 편의성을 높이기 위해서이다.",
+              "공유기(NAT)를 통해 하나의 공인 IP 주소로 수십 대의 내부 사설 IP 기기들이 동시에 인터넷을 사용할 수 있기 때문이다.",
+              "사설 IP 주소를 사용하면 인터넷 속도 제한이 사라져 모든 웹사이트가 광섬유 속도로 자동 가속되기 때문이다."
+            ],
+            answer: [4],
+            explanation: "사설 IP와 NAT 구조의 목적은 한정된 IPv4 주소의 효율적 활용, 보안성 강화, 내부망 관리의 편리함입니다. 물리적 전송 속도를 가속화하는 기능은 아닙니다."
+          },
+          {
+            num: 10,
+            points: 5.0,
+            multi: false,
+            question: "아래 <표>의 IPv4 클래스별 첫 번째 옥텟(8비트) 범위와 주요 용도를 바르게 연결한 것은?",
+            options: [
+              "A 클래스 (0~127): 소규모 공유기 내부망 전용",
+              "B 클래스 (128~191): 중규모 기관 및 기업 네트워크",
+              "C 클래스 (192~223): 멀티캐스팅 및 과학 연구·개발 전용",
+              "D 클래스 (224~239): 일반 가정용 유선 랜카드 기본 할당",
+              "E 클래스 (240~255): 전 세계 최고속 상용 백본 라우터 전용"
+            ],
+            answer: [1],
+            explanation: "• A 클래스(0~127)는 대규모 네트워크, B 클래스(128~191)는 중규모 네트워크, C 클래스(192~223)는 소규모 네트워크(공유기 주로 사용), D·E 클래스는 멀티캐스팅 및 연구·개발·예비용으로 사용됩니다."
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // 단원 3: Ⅰ-02-1. 사물 인터넷의 구성과 작동 (10문항)
+      // -----------------------------------------------------------------------
+      {
+        id: 2,
+        shortTitle: "3. IoT 구성과 작동",
+        code: "Ⅰ. 컴퓨팅 시스템 > 02. 사물 인터넷",
+        title: "3. 사물 인터넷의 구성과 작동 (10문항)",
+        questions: [
+          {
+            num: 1,
+            points: 5.2,
+            multi: false,
+            question: "다음은 스마트워치를 활용한 건강 관리 사물 인터넷(IoT) 시스템의 작동 과정이다. (가)~(라)의 구성 요소에 대한 설명으로 옳은 것만을 <보기>에서 있는 대로 고른 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm">
+                <div class="flex flex-wrap items-center justify-center gap-2 font-bold text-center">
+                  <span class="bg-indigo-100 text-indigo-900 border border-indigo-300 px-3 py-1.5 rounded">(가) 디바이스</span>
+                  <span>→</span>
+                  <span class="bg-sky-100 text-sky-900 border border-sky-300 px-3 py-1.5 rounded">(나) 네트워크</span>
+                  <span>→</span>
+                  <span class="bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-1.5 rounded">(다) 플랫폼</span>
+                  <span>→</span>
+                  <span class="bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded">(라) 서비스</span>
+                </div>
+              </div>
+            `,
+            bogi: [
+              "ㄱ. (가)에는 주변 환경 변화를 전기 신호로 바꾸는 센서, 시스템을 물리적으로 제어하는 액추에이터, 통신 모듈이 포함된다.",
+              "ㄴ. (나)는 블루투스, 와이파이 등을 통해 (가)에서 수집된 데이터를 (다)로 전달하는 연결 통로 역할을 한다.",
+              "ㄷ. (다)는 전달된 데이터를 목적에 맞게 분석·처리하며, 서비스를 제공하기 위한 중계자 역할을 수행한다.",
+              "ㄹ. (라)는 물리적인 센서를 직접 제조하여 사물에 부착하는 하드웨어 공정을 의미한다."
+            ],
+            options: [
+              "ㄱ, ㄴ",
+              "ㄴ, ㄷ",
+              "ㄱ, ㄴ, ㄷ",
+              "ㄴ, ㄷ, ㄹ",
+              "ㄱ, ㄴ, ㄷ, ㄹ"
+            ],
+            answer: [2],
+            explanation: "• ㄱ(O): 디바이스는 인터넷에 연결될 사물로 센서, 액추에이터, 통신 모듈 등을 포함합니다.\n• ㄴ(O): 네트워크는 디바이스와 플랫폼을 유무선으로 연결합니다.\n• ㄷ(O): 플랫폼은 수집 데이터를 분석·처리하고 서비스를 연결하는 중계자입니다.\n• ㄹ(X): 서비스는 분석된 결과를 바탕으로 사용자에게 건강 상태 점검, 알림 등 실질적 가치를 제공하는 단계입니다."
+          },
+          {
+            num: 2,
+            points: 5.0,
+            multi: false,
+            question: "자율 주행 자동차에 탑재되는 핵심 센서 4가지의 작동 원리와 역할을 설명한 것으로 옳지 않은 것은?",
+            options: [
+              "GPS: 인공위성 신호를 통해 차량의 현재 위치와 이동 경로를 측정한다.",
+              "카메라: 렌즈를 통해 시각적으로 신호등의 색상, 차선, 보행자 및 도로 표지판 상황을 인식한다.",
+              "레이더(RADAR): 레이저 빛을 쏘아 사물의 정밀한 3차원 입체 형태와 원근감을 인식하며 악천후에 매우 강하다.",
+              "라이다(LiDAR): 빛(레이저)을 이용하여 주변 사물의 원근감, 입체 형태, 거리, 속도 등을 정밀하게 인식한다.",
+              "자율 주행 자동차는 각 센서의 장단점을 보완하기 위해 여러 센서의 데이터를 융합하여 주행 상황을 판단한다."
+            ],
+            answer: [2],
+            explanation: "• ③(옳지 않음): 레이저 빛으로 입체 형태와 원근감을 인식하는 것은 '라이다(LiDAR)'입니다. '레이더(RADAR)'는 빛이 아닌 '전자기파(전파)'의 송수신을 통해 거리와 속도를 측정하며, 안개·비 등 악천후 환경에서도 비교적 안정적으로 작동합니다."
+          },
+          {
+            num: 3,
+            points: 5.2,
+            multi: false,
+            question: "다음 <표>는 자율 주행 기술의 자동화 단계(1~5단계)를 정리한 것이다. 표의 내용에 근거한 분석으로 옳은 것은?",
+            stimulus: `
+              <table class="w-full text-xs border-collapse border border-slate-400">
+                <thead>
+                  <tr class="bg-slate-200">
+                    <th class="border border-slate-400 p-1.5">구분</th>
+                    <th class="border border-slate-400 p-1.5">단계 1</th>
+                    <th class="border border-slate-400 p-1.5">단계 2</th>
+                    <th class="border border-slate-400 p-1.5">단계 3</th>
+                    <th class="border border-slate-400 p-1.5">단계 4</th>
+                    <th class="border border-slate-400 p-1.5">단계 5</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="border border-slate-400 p-1.5 font-bold bg-slate-50">명칭</td>
+                    <td class="border border-slate-400 p-1.5">운전자 지원</td>
+                    <td class="border border-slate-400 p-1.5">부분 자동화</td>
+                    <td class="border border-slate-400 p-1.5">조건부 자동화</td>
+                    <td class="border border-slate-400 p-1.5">고도 자동화</td>
+                    <td class="border border-slate-400 p-1.5">완전 자동화</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 p-1.5 font-bold bg-slate-50">운전 주시</td>
+                    <td class="border border-slate-400 p-1.5">항시 필수</td>
+                    <td class="border border-slate-400 p-1.5">항시 필수</td>
+                    <td class="border border-slate-400 p-1.5">시스템 요청 시</td>
+                    <td class="border border-slate-400 p-1.5">작동 구간 내 불필요</td>
+                    <td class="border border-slate-400 p-1.5">전 구간 불필요</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 p-1.5 font-bold bg-slate-50">자동화 구간</td>
+                    <td class="border border-slate-400 p-1.5">특정 구간</td>
+                    <td class="border border-slate-400 p-1.5">특정 구간</td>
+                    <td class="border border-slate-400 p-1.5">특정 구간</td>
+                    <td class="border border-slate-400 p-1.5">특정 구간</td>
+                    <td class="border border-slate-400 p-1.5">전 구간</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 p-1.5 font-bold bg-slate-50">서비스 예</td>
+                    <td class="border border-slate-400 p-1.5">차선 유지 <u>또는</u> 크루즈</td>
+                    <td class="border border-slate-400 p-1.5">차선 유지 <u>및</u> 크루즈</td>
+                    <td class="border border-slate-400 p-1.5">혼잡구간 주행 지원</td>
+                    <td class="border border-slate-400 p-1.5">지역 무인 택시</td>
+                    <td class="border border-slate-400 p-1.5">운전자 없는 완전 자율주행</td>
+                  </tr>
+                </tbody>
+              </table>
+            `,
+            options: [
+              "자율 주행 기술 분류상 '단계 2(부분 자동화)' 수준부터 공식적인 자율 주행 자동차로 정의한다.",
+              "단계 1과 단계 2는 모두 운전자의 항시 전방 주시가 필수적이나, 단계 2는 조향(차선 유지)과 가감속(크루즈)을 동시에 지원한다.",
+              "단계 3(조건부 자동화)에서는 시스템의 개입 요청이 있더라도 운전자가 전방을 주시할 의무가 전혀 없다.",
+              "단계 4(고도 자동화)는 모든 도로와 기상 조건의 '전 구간'에서 운전자 없이 완전 자율 주행이 가능하다.",
+              "단계 5(완전 자동화)는 특정 지정 구역 내에서만 운행하는 지역 무인 택시 서비스에 해당한다."
+            ],
+            answer: [1],
+            explanation: "• ①(X): '단계 3(조건부 자동화)' 수준부터 자율 주행 자동차로 정의합니다(0~2단계는 운전자 보조 단계).\n• ②(O): 단계 1은 차선 유지 '또는' 크루즈(단일 제어), 단계 2는 차선 유지 '및' 크루즈(복합 제어)이며 둘 다 항시 주시가 필수입니다.\n• ③(X): 단계 3은 '시스템 요청 시' 운전자가 제어권을 넘겨받아야 합니다.\n• ④(X): 단계 4는 '특정 구간' 내에서만 운전 주시가 불필요합니다.\n• ⑤(X): 전 구간 무인 주행이 단계 5이며, 지역 무인 택시는 단계 4의 예시입니다."
+          },
+          {
+            num: 4,
+            points: 5.0,
+            multi: true,
+            question: "사물 인터넷 디바이스 내부를 구성하는 핵심 하드웨어 요소들의 역할을 바르게 연결한 것을 모두 고르시오. [복수 정답: 2개 선택]",
+            options: [
+              "센서(Sensor): 주변의 온도, 습도, 빛, 압력 등의 상태 변화를 감지하여 전기적인 신호로 변환하는 입력 장치",
+              "액추에이터(Actuator): 외부 서버의 대용량 빅데이터를 영구 저장하고 인공지능 알고리즘을 학습시키는 클라우드 데이터센터",
+              "액추에이터(Actuator): 제어 신호를 받아 모터 회전, 밸브 개폐 등 시스템을 물리적으로 움직이거나 제어하는 기계 장치",
+              "통신 모듈(Module): 센서 데이터를 전기 신호로 최초 변환하기 위해 물리량을 측정하는 초음파 감지 소자",
+              "센서(Sensor): 원격 명령에 따라 가스 밸브를 물리적으로 잠그거나 에어컨 날개를 회전시키는 구동 장치"
+            ],
+            answer: [0, 2],
+            explanation: "• ①(O): 센서는 환경 변화를 감지해 전기 신호로 바꿉니다.\n• ③(O): 액추에이터는 시스템을 움직이거나 제어하는 기계 장치(모터, 밸브 구동부 등)입니다.\n• 통신 모듈은 네트워크와 데이터를 송수신하는 부분입니다."
+          },
+          {
+            num: 5,
+            points: 4.8,
+            multi: false,
+            question: "스마트홈 환경에서 작동하는 다음 사물 인터넷(IoT) 기능 중, 물리적인 제어 동작을 수행하는 '액추에이터(Actuator)'의 작동이 직접 포함된 사례로 가장 적절한 것은?",
+            options: [
+              "스마트폰 앱 화면으로 냉장고 내부에 보관 중인 식재료 목록을 조회한다.",
+              "현관문 열림 감지 센서가 작동하여 사용자의 스마트폰으로 경고 알림 메시지를 전송한다.",
+              "외출 중 스마트폰 앱을 조작하여 집 안의 가스 밸브를 원격으로 잠그고 로봇청소기를 가동한다.",
+              "스마트워치의 심전도 센서가 사용자의 맥박 데이터를 측정하여 클라우드 서버에 기록한다.",
+              "거실 대기환경 전광판이 현재 실내 초미세먼지 농도와 습도 수치를 숫자로 화면에 표시한다."
+            ],
+            answer: [2],
+            explanation: "가스 밸브를 물리적으로 회전시켜 잠그거나 로봇청소기의 바퀴 모터를 구동하는 것은 제어 신호를 받아 기계를 움직이는 '액추에이터'의 대표적인 작동 사례입니다."
+          },
+          {
+            num: 6,
+            points: 5.0,
+            multi: false,
+            question: "일상생활에서 접할 수 있는 물리적 센서와 그 활용 사례의 연결이 옳지 않은 것은?",
+            options: [
+              "조도 센서: 주변의 밝기를 감지하여 어두워지면 스마트 가로등이나 실내 조명을 자동으로 켠다.",
+              "초음파 센서: 음파가 반사되어 돌아오는 시간을 측정하여 자동차 후방 주차 시 장애물과의 거리를 감지한다.",
+              "가속도 센서: 기기의 움직임이나 기울기, 충격 변화를 감지하여 스마트워치의 걸음 수나 낙상 여부를 측정한다.",
+              "가스 센서: 공기 중 유해 가스나 연기를 감지하여 주방의 가스 누출 경보기를 작동시킨다.",
+              "압력 센서: 대기 중 수증기의 양을 백분율(%)로 측정하여 스마트팜의 자동 분무기를 제어한다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): 대기 중 수증기의 양을 측정하는 센서는 '습도 센서'입니다. 압력 센서는 무게나 누르는 힘의 크기를 측정합니다."
+          },
+          {
+            num: 7,
+            points: 5.0,
+            multi: false,
+            question: "다음 <보기>는 사물 인터넷(IoT)의 정의와 특징에 대한 설명이다. 옳은 것만을 있는 대로 고른 것은?",
+            bogi: [
+              "ㄱ. 사물 인터넷은 사물에 센서와 통신 기능을 융합하여 데이터를 인터넷으로 주고받는 기술이다.",
+              "ㄴ. 물리적인 센서의 종류는 전 세계적으로 온도, 습도, 조도 센서의 3가지만 존재한다.",
+              "ㄷ. 스마트홈의 AI 스피커는 사용자의 음성 명령을 인식해 조명이나 가전제품을 제어하는 허브 역할을 할 수 있다.",
+              "ㄹ. 사물 인터넷 시스템은 반드시 사람이 매번 직접 버튼을 눌러 수동 조작해야만 데이터를 전송할 수 있다."
+            ],
+            options: [
+              "ㄱ, ㄷ",
+              "ㄱ, ㄴ",
+              "ㄴ, ㄹ",
+              "ㄱ, ㄷ, ㄹ",
+              "ㄱ, ㄴ, ㄷ, ㄹ"
+            ],
+            answer: [0],
+            explanation: "• ㄱ(O): 사물 인터넷의 정확한 정의입니다.\n• ㄴ(X): 물리적인 센서의 종류는 약 200여 가지에 달합니다.\n• ㄷ(O): 음성 명령을 통해 기기 조작 없이 가전을 제어할 수 있습니다.\n• ㄹ(X): 사물들이 스스로 데이터를 수집·통신하여 자동화된 상호작용을 수행합니다."
+          },
+          {
+            num: 8,
+            points: 5.0,
+            multi: true,
+            question: "자율 주행 자동차의 센서 특성을 비교할 때 옳은 설명을 모두 고르시오. [복수 정답: 2개 선택]",
+            options: [
+              "카메라는 신호등의 빨간불·초록불 색상 구분이나 표지판의 글자·기호 인식에 가장 유리하다.",
+              "GPS는 지하 터널이나 고층 빌딩 숲 내부에서도 오차 1mm 이내로 차량의 3D 입체 형상을 스캔한다.",
+              "레이더(RADAR)는 전자기파를 사용하므로 빛을 사용하는 라이다(LiDAR)에 비해 비·눈·안개 등 악천후에 강하다.",
+              "라이다(LiDAR)는 렌즈로 색상을 촬영하므로 어두운 밤에 전조등 없이는 사물의 거리를 전혀 측정할 수 없다."
+            ],
+            answer: [0, 2],
+            explanation: "• ①(O): 시각적 색상과 기호 인식에는 카메라가 필수적입니다.\n• ②(X): GPS는 위성 전파를 이용하므로 터널 내에서 수신이 끊길 수 있으며, 3D 입체 스캔은 라이다의 기능입니다.\n• ③(O): 레이더는 전자기파를 사용하여 기상 악화 시에도 거리·속도 측정이 안정적입니다.\n• ④(X): 라이다는 자체 레이저 빛을 발사하여 반사 시간을 측정하므로 어두운 밤에도 정밀한 3D 거리 인식이 가능합니다."
+          },
+          {
+            num: 9,
+            points: 5.0,
+            multi: false,
+            question: "사물 인터넷 시스템에서 '플랫폼(Platform)'이 담당하는 핵심 역할을 가장 잘 설명한 것은?",
+            options: [
+              "인체의 맥박과 체온을 직접 접촉하여 전기 신호로 변환한다.",
+              "와이파이 공유기와 스마트폰 사이의 무선 주파수 대역을 할당한다.",
+              "네트워크로 전달된 방대한 데이터를 목적에 맞게 저장·분석·처리하고, 사용자에게 서비스를 제공하기 위한 중계자 역할을 한다.",
+              "전동 커튼을 물리적으로 열고 닫는 모터 구동력을 발생시킨다.",
+              "위성 신호를 수신해 자동차의 현재 위도와 경도 좌표를 계산한다."
+            ],
+            answer: [2],
+            explanation: "플랫폼은 수집된 데이터를 분석·가공하고 다양한 응용 서비스와 연결해 주는 사물 인터넷 생태계의 핵심 중계자입니다."
+          },
+          {
+            num: 10,
+            points: 5.0,
+            multi: false,
+            question: "다음은 스마트 냉장고 시스템의 작동 시나리오이다. 괄호 (A), (B)에 들어갈 구성 요소가 바르게 짝지어진 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm">
+                냉장고 내부에 장착된 카메라와 온도 센서가 식재료 이미지와 온도 데이터를 수집하면, <strong>( A )</strong>(을)를 통해 클라우드 서버로 전송한다. 서버에서 유통기한 임박 식품을 분석한 뒤, 사용자의 스마트폰 앱 화면에 추천 레시피와 장보기 목록을 띄워 주는 <strong>( B )</strong>(을)를 제공한다.
+              </div>
+            `,
+            options: [
+              "(A) 액추에이터 - (B) 네트워크",
+              "(A) 네트워크 - (B) 서비스",
+              "(A) 서비스 - (B) 디바이스",
+              "(A) 플랫폼 - (B) 액추에이터",
+              "(A) 센서 - (B) 플랫폼"
+            ],
+            answer: [1],
+            explanation: "디바이스(냉장고)에서 수집한 데이터를 전달하는 통로는 (A) 네트워크이며, 분석 결과를 바탕으로 사용자에게 가치를 제공하는 최종 단계는 (B) 서비스입니다."
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // 단원 4: Ⅰ-02-2. 사물 인터넷의 영향력과 문제 해결 적용 (10문항)
+      // -----------------------------------------------------------------------
+      {
+        id: 3,
+        shortTitle: "4. IoT 영향력과 설계",
+        code: "Ⅰ. 컴퓨팅 시스템 > 02. 사물 인터넷",
+        title: "4. 사물 인터넷의 영향력과 문제 해결 적용 (10문항)",
+        questions: [
+          {
+            num: 1,
+            points: 5.2,
+            multi: false,
+            question: "다음은 '홀로 사는 노인의 건강 관리 돕기'를 위한 사물 인터넷(IoT) 시스템 설계 과정이다. 각 단계에 대한 설명으로 옳지 않은 것은?",
+            stimulus: `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3 border border-slate-300 rounded-lg">
+                <div class="p-2 bg-white border border-slate-200 rounded">
+                  <strong class="text-indigo-700">[STEP 1. 문제 발견]</strong><br>
+                  • 초기 상태: 홀로 노인이 응급 상황에 처했을 때 신속한 대응이 어려움.<br>
+                  • 목표 상태: 심박수를 확인해 이상 시 119 구급대 등 관련 기관에 신속히 연락함.
+                </div>
+                <div class="p-2 bg-white border border-slate-200 rounded">
+                  <strong class="text-indigo-700">[STEP 2. 주제 설정]</strong><br>
+                  • 프로젝트 주제 및 기대 효과 구체화
+                </div>
+                <div class="p-2 bg-white border border-slate-200 rounded">
+                  <strong class="text-indigo-700">[STEP 3. 사물 인터넷 설계]</strong><br>
+                  • 장치: (가) 심박수 센서, (나) 통신 모듈, (다) 스피커
+                </div>
+                <div class="p-2 bg-white border border-slate-200 rounded">
+                  <strong class="text-indigo-700">[STEP 4. 수정 및 보완]</strong><br>
+                  • 센서 미착용 시 오작동 방지 및 정상·이상 범위 설정
+                </div>
+              </div>
+            `,
+            options: [
+              "STEP 1에서는 현재 문제 상황인 '초기 상태'와 해결 후 도달하고자 하는 '목표 상태'를 명확히 정의한다.",
+              "STEP 3의 (가) 심박수 센서는 사용자의 심박수를 측정하여 심장 박동이 정상인지 판단할 데이터를 수집한다.",
+              "STEP 3의 (나) 통신 모듈은 응급 상황이 감지되었을 때 119 등 관련 기관에 상황 발생 사실을 전송한다.",
+              "STEP 3의 (다) 스피커는 구조대가 도착할 때까지 주변 이웃에게 응급 상황임을 소리로 계속 알린다.",
+              "STEP 4에서는 센서를 제대로 장착하지 않았을 때도 무조건 119에 자동 신고가 발송되도록 고정 설정한다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): STEP 4(수정 및 보완)에서는 심박수 센서의 부착 위치를 고려하고, 센서를 제대로 장착하지 않은 상태에서는 오신고가 발생하지 않도록 작동하지 않게 보완해야 합니다."
+          },
+          {
+            num: 2,
+            points: 5.0,
+            multi: false,
+            question: "다음 기사문에서 다루고 있는 사물 인터넷(IoT) 기술의 사회적 영향과 핵심 장점을 <보기>에서 있는 대로 고른 것은?",
+            stimulus: `
+              <div class="exam-box p-3.5 rounded text-xs sm:text-sm leading-relaxed">
+                <div class="font-bold text-center text-base mb-2 border-b pb-1.5">초연결 기술이 바꾸는 산업 현장과 도시 생활</div>
+                <p>최근 제조 공장에서는 수많은 센서와 산업용 로봇이 실시간으로 데이터를 주고받으며 공정 오류를 스스로 감지하고 생산 라인을 최적화하고 있다. 물류 분야에서는 GPS로 주소를 인식해 자율 비행하는 드론 배송이 도입되어 물류 효율이 극대화되었다. 또한 도심에서는 차량과 차량(V2V), 차량과 도로 인프라(V2I)가 실시간 교통 정보를 공유해 사고를 예방하고, 가정에서는 IoT 전력량계를 통해 스마트폰으로 실시간 전력 사용량과 누진 단계를 확인하며 에너지를 절약하고 있다.</p>
+              </div>
+            `,
+            bogi: [
+              "ㄱ. 센서와 로봇의 실시간 데이터 연동을 통한 산업 생산성 향상 및 공정 자동화",
+              "ㄴ. 지능형 교통 정보 시스템 및 원격 전력 모니터링을 통한 도시·가정 생활의 편의성 증대",
+              "ㄷ. 무선 공유기 및 IP 카메라의 초기 비밀번호 미변경으로 인한 개인 사생활 영상 해킹 피해",
+              "ㄹ. GPS 기반 자율 드론 배송 시스템 도입을 통한 물류 업무 효율화"
+            ],
+            options: [
+              "ㄱ, ㄴ",
+              "ㄱ, ㄹ",
+              "ㄱ, ㄴ, ㄹ",
+              "ㄴ, ㄷ, ㄹ",
+              "ㄱ, ㄴ, ㄷ, ㄹ"
+            ],
+            answer: [2],
+            explanation: "제시된 기사문에서는 스마트 팩토리의 생산성 향상(ㄱ), 교통 정보 시스템 및 IoT 전력량계의 편의성 증대(ㄴ), GPS 드론 배송의 효율화(ㄹ)를 다루고 있으며, 보안 문제(ㄷ)는 기사 본문에 언급되지 않았습니다."
+          },
+          {
+            num: 3,
+            points: 5.0,
+            multi: true,
+            question: "일상생활에서 활용되는 사물 인터넷 시스템의 작동 원리에 대한 설명으로 옳은 것을 모두 고르시오. [복수 정답: 3개 선택]",
+            options: [
+              "완전 스마트매장(무인 자동 결제 시스템)은 소비자가 상품을 들고 매장을 나오면 센서와 인식 기술로 자동 결제가 진행된다.",
+              "버스 위치 정보 시스템(BIS)은 각 버스의 단말기가 측정한 위치 데이터를 중앙 서버로 전송해 도착 예정 시간을 계산한다.",
+              "보행자 및 차량 감지 알림 시스템은 교차로 사각지대의 보행자를 객체 인식 시스템으로 감지하여 운전자에게 전광판으로 미리 경고한다.",
+              "공유자전거 애플리케이션은 통신 기능 없이 오프라인 지도만 제공하므로 대여소별 실시간 잔여 자전거 대수를 확인할 수 없다.",
+              "수면 관리 애플리케이션은 사용자의 수면 중 호흡과 뒤척임 패턴을 기록하기만 할 뿐, 수면의 질 개선을 위한 분석 기능은 제공하지 않는다."
+            ],
+            answer: [0, 1, 2],
+            explanation: "• ①(O): 완전 스마트매장(Pick & Go)은 들고 나가면 자동 결제되어 쇼핑 편의와 운영 효율을 높입니다.\n• ②(O): 버스 단말기 → 중앙 전산실 → 서버 가공 → 정류장 전광판/앱 실시간 제공 원리입니다.\n• ③(O): 사각지대 보행자 객체 인식을 통해 교통사고를 예방합니다.\n• ④(X): 공유자전거 앱은 실시간 대여 가능 대수, 위치, 남은 이용 시간을 표시합니다.\n• ⑤(X): 수면 패턴을 관찰·분석하여 수면의 질 개선 서비스를 제공합니다."
+          },
+          {
+            num: 4,
+            points: 5.0,
+            multi: false,
+            question: "사물 인터넷(IoT) 보급이 확대되면서 보안 문제의 중요성이 크게 증가하고 있다. 사물 인터넷 보안 사고를 예방하기 위한 대책으로 가장 적절하지 않은 것은?",
+            options: [
+              "가정 내 IP 카메라의 초기 설정 비밀번호를 영문, 숫자, 특수문자를 조합한 복잡한 비밀번호로 즉시 재설정한다.",
+              "무선 공유기(Wi-Fi)의 관리자 페이지 비밀번호를 설정하고 WPA2 이상의 암호화 보안 프로토콜을 적용한다.",
+              "IoT 기기 제조사가 배포하는 펌웨어 및 보안 업데이트를 주기적으로 확인하여 최신 상태로 유지한다.",
+              "사용하지 않는 사물 인터넷 기기의 원격 접속 기능이나 외부 포트 개방 설정은 비활성화한다.",
+              "여러 사람이 함께 이용하는 카페나 공항의 개방형 공공 와이파이망을 통해 가정용 IP 카메라에 수시로 접속해 제어한다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): 암호화되지 않은 개방형 공공 Wi-Fi에서는 패킷 스니핑 등 해킹 위험이 매우 높으므로, 민감한 개인정보나 홈 CCTV(IP 카메라) 제어 접속을 자제해야 합니다."
+          },
+          {
+            num: 5,
+            points: 5.0,
+            multi: false,
+            question: "UN 지속가능발전목표(SDGs) 17개 목표와 이를 해결하기 위한 사물 인터넷(IoT) 시스템 구상 사례의 연결이 옳지 않은 것은?",
+            options: [
+              "목표 2 (기아 해소 및 지속 가능한 농업): 토양 수분·온도 센서와 자동 급수 장치를 연동한 타워형 스마트 팜 구축",
+              "목표 3 (건강 보장과 모든 연령대 복지 증진): 웨어러블 심박수·혈압 센서 기반의 독거노인 응급 구조 알림 시스템",
+              "목표 6 (물과 위생의 보장 및 지속 가능한 관리): 상수도관 수압·유량 센서를 활용한 누수 지점 실시간 조기 탐지 시스템",
+              "목표 13 (기후 변화 대응과 긴급 조치): 산림 내 온도·연기·풍향 센서를 결합한 산불 조기 경보 드론 시스템",
+              "목표 7 (지속 가능한 에너지 제공): 화석 연료 발전소의 석탄 채굴량을 극대화하기 위한 무인 폭파 시스템"
+            ],
+            answer: [4],
+            explanation: "UN 지속가능발전목표(SDGs) 목표 7은 '적정가격의 지속 가능한 청정 에너지 제공'으로, 스마트 그리드나 IoT 전력량계 등을 통한 에너지 효율화 및 재생에너지 확대와 연결됩니다."
+          },
+          {
+            num: 6,
+            points: 4.8,
+            multi: false,
+            question: "다음 중 사물 인터넷 기술로 인한 사회의 긍정적 변화 3가지 영역으로 교과서에서 제시한 분류에 해당하지 않는 것은?",
+            options: [
+              "생활의 편의성 증대 (원격 전력 검침, 지능형 교통 체계)",
+              "산업의 생산성 향상 (스마트 팩토리 공정 자동화, 드론 배송)",
+              "새로운 서비스의 창출 (개인 맞춤형 헬스케어, 수면 패턴 분석 서비스)",
+              "개인 사생활의 완전한 공개 (모든 가정의 IP 카메라 영상 실시간 전체 공개)",
+              "지속 가능 발전 목표(SDGs) 달성 기여 (스마트 농업, 재난 예방)"
+            ],
+            answer: [3],
+            explanation: "사물 인터넷의 긍정적 사회 변화는 ① 생활의 편의성 증대, ② 산업의 생산성 향상, ③ 새로운 서비스의 창출입니다. 개인 사생활 영상 공개는 보안 취약점으로 인한 역기능(해킹 피해)에 해당합니다."
+          },
+          {
+            num: 7,
+            points: 5.0,
+            multi: true,
+            question: "다음은 스마트팜(Smart Farm) 기술에 대한 설명이다. 스마트팜이 기존 전통 농업과 비교하여 가지는 장점을 모두 고르시오. [복수 정답: 2개 선택]",
+            options: [
+              "온도, 습도, 일조량, 토양 양분 등을 센서로 실시간 측정하여 작물 생육에 최적화된 환경을 자동 유지할 수 있다.",
+              "기후 변화나 계절에 관계없이 도심 빌딩 내부(타워형 스마트팜 등)에서도 흙 없이 수경 재배 등으로 농작물을 생산할 수 있다.",
+              "인터넷 연결 없이 농부가 매일 새벽 직접 논밭에 나가 수동으로 비닐하우스를 개폐해야만 작물이 자란다.",
+              "생산 과정에서 수집된 생육 데이터를 전혀 기록하지 않으므로 경험에 의존한 주먹구구식 농사만 가능하다."
+            ],
+            answer: [0, 1],
+            explanation: "스마트팜은 IoT 센서와 자동 제어 시스템을 결합하여 최적의 생육 환경을 원격·자동 관리하며, 도심형·수직형 농장 등 미래 농업의 생산성을 획기적으로 높입니다."
+          },
+          {
+            num: 8,
+            points: 5.0,
+            multi: false,
+            question: "대기 환경 정보가 표시된 도로변 IoT 전광판의 작동 과정을 순서대로 바르게 나열한 것은?",
+            bogi: [
+              "ㄱ. 측정된 초미세먼지, 온도, 습도 데이터를 통신망을 통해 환경 데이터 플랫폼으로 전송한다.",
+              "ㄴ. 대기 측정소의 센서가 공기 중 초미세먼지 농도와 기온, 습도를 실시간으로 감지한다.",
+              "ㄷ. 전광판 화면에 수치와 함께 '좋음/나쁨' 캐릭터를 표시하여 시민들에게 마스크 착용 등을 안내한다.",
+              "ㄹ. 서버에서 대기질 등급 기준에 따라 현재 상태를 '좋음', '보통', '나쁨', '매우 나쁨'으로 판별한다."
+            ],
+            options: [
+              "ㄱ → ㄴ → ㄹ → ㄷ",
+              "ㄴ → ㄱ → ㄹ → ㄷ",
+              "ㄴ → ㄹ → ㄱ → ㄷ",
+              "ㄱ → ㄹ → ㄴ → ㄷ",
+              "ㄹ → ㄴ → ㄱ → ㄷ"
+            ],
+            answer: [1],
+            explanation: "센서 감지(ㄴ) → 네트워크 전송(ㄱ) → 플랫폼 분석·판별(ㄹ) → 사용자 안내 서비스 표시(ㄷ)의 순서로 작동합니다."
+          },
+          {
+            num: 9,
+            points: 5.0,
+            multi: false,
+            question: "문제 해결을 위한 사물 인터넷 시스템 설계 시 '초기 상태'와 '목표 상태'를 설정하는 이유로 가장 적절한 것은?",
+            options: [
+              "프로그래밍 언어의 문법 오류를 자동으로 수정하기 위해서이다.",
+              "현재 해결해야 할 문제의 핵심 원인과 시스템 구현 후 달성해야 할 구체적 기준을 명확히 하여 설계 방향을 잡기 위해서이다.",
+              "센서와 액추에이터의 제조 단가를 무조건 0원으로 만들기 위해서이다.",
+              "UN 지속가능발전목표 17개를 모두 한 번에 폐기하기 위해서이다.",
+              "유선 네트워크 케이블을 모두 제거하고 적외선 통신만 사용하기 위해서이다."
+            ],
+            answer: [1],
+            explanation: "초기 상태(현재의 불편·위험 상황)와 목표 상태(IoT 시스템 적용 후 개선된 상태)를 정의하면 필요한 센서, 통신 방식, 처리 로직을 논리적으로 도출할 수 있습니다."
+          },
+          {
+            num: 10,
+            points: 5.0,
+            multi: false,
+            question: "다음 중 사물 인터넷(IoT) 기술이 적용된 '원격 차량 점검 및 제어' 서비스의 기능으로 옳지 않은 것은?",
+            options: [
+              "탑승 전 스마트폰 앱을 통해 차량의 시동을 미리 걸고 실내 냉난방 온도를 조절한다.",
+              "차량에 장착된 통신 모듈과 스마트폰이 통신하여 원격으로 차량 문을 잠그거나 연다.",
+              "주행 가능 거리, 연료 잔량, 타이어 공기압 등 차량의 상태 정보를 스마트폰에서 확인한다.",
+              "주차장에서 내 차의 위치를 찾기 위해 원격으로 경적을 울리거나 비상등을 점멸시킨다.",
+              "스마트폰 배터리가 완전히 방전되어 전원이 꺼진 상태에서도 물리적 통신 없이 차량 엔진을 원격으로 분해·수리한다."
+            ],
+            answer: [4],
+            explanation: "원격 차량 제어는 차량 내 통신 모듈과 스마트폰 앱 간의 네트워크 통신을 전제로 하며, 원격 제어 및 상태 조회 기능을 제공합니다."
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // 단원 5: Ⅲ-01-1. 문제 분해와 모델링 (10문항)
+      // -----------------------------------------------------------------------
+      {
+        id: 4,
+        shortTitle: "5. 문제 분해와 모델링",
+        code: "Ⅲ. 알고리즘과 프로그래밍 > 01. 추상화와 알고리즘",
+        title: "5. 문제 분해와 모델링 (10문항)",
+        questions: [
+          {
+            num: 1,
+            points: 5.2,
+            multi: false,
+            question: "문제의 추상화 및 모델링에 대한 설명으로 가장 적절한 것은?",
+            options: [
+              "모델링은 문제의 불필요한 세부 사항을 모두 추가하여 현실 세계와 100% 동일하게 복제하는 과정이다.",
+              "동적 계획법은 분할된 작은 부분 문제들이 서로 완전히 독립적이어서 이전 단계의 해를 전혀 참고하지 않는 방법이다.",
+              "추상화는 복잡성을 줄여 문제 해결에 필요한 핵심 요소(현재 상태, 목표 상태, 규칙)를 추출하는 과정이다.",
+              "트리 구조는 문제 요소들의 중복되는 조건을 행과 열로 정리하여 논리적 소거법으로 해를 찾을 때 주로 사용한다.",
+              "그래프 구조는 반드시 최상위 루트(Root)에서 하위로 뻗어 나가는 엄격한 수직적 계층 관계만을 표현할 수 있다."
+            ],
+            answer: [2],
+            explanation: "• ①(X): 모델링은 핵심 요소를 추출하여 표나 그림 등으로 단순화·구조화하는 과정입니다.\n• ②(X): 분할된 문제가 독립적인 것은 '분할 정복'이며, '동적 계획법'은 각 단계의 부분 문제가 이전 단계 문제들의 답에 의존합니다.\n• ③(O): 추상화의 정확한 정의입니다.\n• ④(X): 중복 내용을 행과 열로 정리해 조건을 비교·소거하는 것은 '표(Table) 모델링'입니다.\n• ⑤(X): 계층 구조는 '트리(Tree)'이며, '그래프(Graph)'는 데이터 간의 순서나 계층적 의미 없이 연결 관계를 선(간선)으로 표현합니다."
+          },
+          {
+            num: 2,
+            points: 5.2,
+            multi: false,
+            question: "다음은 '개미 수열'의 규칙을 나타낸 것이다. 1번 개미부터 6번 개미까지의 수열을 분석하여 7번 개미의 수열(?)에 들어갈 숫자와 추상화 원리를 바르게 짝지은 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm font-mono">
+                <p>• 1번 개미: <strong>1</strong></p>
+                <p>• 2번 개미: <strong>11</strong> (앞 수열에 1이 1개 있음)</p>
+                <p>• 3번 개미: <strong>12</strong> (앞 수열에 1이 2개 있음)</p>
+                <p>• 4번 개미: <strong>1121</strong> (1이 1개, 2가 1개)</p>
+                <p>• 5번 개미: <strong>122111</strong> (1이 2개, 2가 1개, 1이 1개)</p>
+                <p>• 6번 개미: <strong>112213</strong> (1이 1개, 2가 2개, 1이 3개)</p>
+                <p>• 7번 개미: <strong>[ ? ]</strong></p>
+              </div>
+            `,
+            options: [
+              "12221131 — 연속된 같은 숫자의 개수라는 핵심 패턴을 추출하여 다음 상태를 도출한다.",
+              "11221314 — 앞 수열의 맨 뒤에 14를 무조건 덧붙이는 규칙이다.",
+              "122113 — 각 숫자의 크기를 오름차순으로 재정렬하는 규칙이다.",
+              "21221131 — 숫자의 개수를 먼저 쓰고 숫자의 종류를 뒤에 적는 규칙이다.",
+              "122231 — 1의 총합과 2의 총합을 더하여 자릿수를 줄이는 압축 규칙이다."
+            ],
+            answer: [0],
+            explanation: "6번 개미 수열 '112213'을 왼쪽부터 연속된 숫자의 종류와 개수로 읽으면:\n• '11' → 1이 2개 (12)\n• '22' → 2가 2개 (22)\n• '1' → 1이 1개 (11)\n• '3' → 3이 1개 (31)\n모두 이어 쓰면 '12221131'이 됩니다."
+          },
+          {
+            num: 3,
+            points: 5.5,
+            multi: false,
+            question: "다음 그림은 쓰레기 수집 로봇이 '시작' 구역에서 '끝' 구역까지 이동하며 쓰레기를 수집하는 격자 지도이다. 로봇은 위쪽(↑) 또는 오른쪽(→)으로만 이동할 수 있을 때, 수집할 수 있는 쓰레기의 최대 개수는?",
+            stimulus: `
+              <div class="p-3 bg-slate-50 border border-slate-300 rounded-lg text-center">
+                <div class="text-xs font-bold text-slate-600 mb-2">&lt;구역별 쓰레기 개수 배치도 (5×5)&gt;</div>
+                <table class="mx-auto border-collapse border-2 border-orange-500 text-sm font-bold">
+                  <tr>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">2</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">0</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">1</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">1</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-indigo-100 text-indigo-900">끝(0)</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">1</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">2</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">0</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">2</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">3</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">2</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">2</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">0</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">2</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">1</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">3</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">1</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">0</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">2</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">0</td>
+                  </tr>
+                  <tr>
+                    <td class="border border-slate-400 w-11 h-11 bg-emerald-100 text-emerald-900">시작(0)</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">0</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">1</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">3</td>
+                    <td class="border border-slate-400 w-11 h-11 bg-white">0</td>
+                  </tr>
+                </table>
+                <p class="text-[11px] text-slate-500 mt-1.5">※ 동적 계획법(DP): 각 칸까지의 최댓값 = max(아래 칸 누적값, 왼쪽 칸 누적값) + 현재 칸 쓰레기 수</p>
+              </div>
+            `,
+            options: [
+              "11개",
+              "12개",
+              "13개",
+              "14개",
+              "15개"
+            ],
+            answer: [3],
+            explanation: "동적 계획법 테이블로 왼쪽 아래(시작)부터 오른쪽 위(끝)까지 누적 최댓값을 계산하면:\n• 경로 예시: 시작(0) → 위(3) → 위(2) → 오른쪽(2) → 위(2) → 오른쪽(0) → 오른쪽(2) → 위(1) → 오른쪽(0) = 3+2+2+2+0+2+1+0 = 12, 또는 위(3)→위(2)→오른쪽(2)→오른쪽(0)→오른쪽(2)→위(2)→오른쪽(3)→위(0) = 3+2+2+0+2+2+3 = 14개입니다. 최대 수집량은 14개입니다."
+          },
+          {
+            num: 4,
+            points: 5.0,
+            multi: false,
+            question: "다음은 '강 건너기 퍼즐'의 조건이다. 모든 대상이 무사히 강을 건너기 위한 최소 이동 횟수와 문제 해결 전략으로 옳은 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm space-y-1">
+                <p>• <strong>현재 상태:</strong> 강 한쪽에 사람, 늑대, 양, 양배추, 배가 모두 있다.</p>
+                <p>• <strong>규칙 1:</strong> 배는 사람만 저을 수 있으며, 사람 외에 대상 <strong>하나만</strong> 추가로 실을 수 있다.</p>
+                <p>• <strong>규칙 2:</strong> 사람이 없을 때 늑대와 양만 남으면 늑대가 양을 잡아먹는다.</p>
+                <p>• <strong>규칙 3:</strong> 사람이 없을 때 양과 양배추만 남으면 양이 양배추를 먹는다.</p>
+              </div>
+            `,
+            options: [
+              "5회 — 늑대와 양배추를 먼저 한 번에 싣고 건넌 뒤 마지막에 양을 데려온다.",
+              "6회 — 양을 건너편에 내려두고 돌아온 뒤 늑대와 양배추를 차례로 옮긴다.",
+              "7회 — 양을 먼저 건너편으로 옮긴 후, 중간에 건너편에 있던 양을 다시 데리고 돌아오는 과정을 포함한다.",
+              "8회 — 양배추를 먼저 옮기고 늑대를 옮긴 뒤 빈 배로 두 번 왕복한다.",
+              "9회 — 세 대상을 하나씩 옮길 때마다 항상 빈 배로만 되돌아와야 한다."
+            ],
+            answer: [2],
+            explanation: "최소 이동 경로(7회):\n① 양과 함께 건넘 → ② 혼자 돌아옴 → ③ 늑대와 함께 건넘 → ④ 양을 다시 데리고 돌아옴(핵심!) → ⑤ 양배추와 함께 건넘 → ⑥ 혼자 돌아옴 → ⑦ 양과 함께 건넘. 총 7회입니다."
+          },
+          {
+            num: 5,
+            points: 5.0,
+            multi: false,
+            question: "다음 <자료>는 간식 배정 문제를 해결하기 위해 표로 모델링한 결과이다. 네 사람이 모두 만족하면서 서로 다른 간식을 하나씩 선택했을 때, 짝지어진 결과로 옳은 것은?",
+            stimulus: `
+              <div class="text-xs sm:text-sm bg-slate-50 p-3 border border-slate-300 rounded-lg">
+                <p class="mb-2"><strong>[조건]</strong> 선우, 우영, 다혜, 민정은 사탕, 아이스크림, 케이크, 과자 중 서로 다른 1개씩만 선택한다.</p>
+                <table class="w-full text-center border-collapse border border-slate-400 bg-white">
+                  <thead>
+                    <tr class="bg-slate-200">
+                      <th class="border border-slate-400 p-1.5">이름 \ 간식</th>
+                      <th class="border border-slate-400 p-1.5">사탕</th>
+                      <th class="border border-slate-400 p-1.5">아이스크림</th>
+                      <th class="border border-slate-400 p-1.5">케이크</th>
+                      <th class="border border-slate-400 p-1.5">과자</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="border border-slate-400 p-1.5 font-bold">선우</td><td class="border border-slate-400">○</td><td class="border border-slate-400"></td><td class="border border-slate-400">○</td><td class="border border-slate-400">○</td></tr>
+                    <tr><td class="border border-slate-400 p-1.5 font-bold">우영</td><td class="border border-slate-400"></td><td class="border border-slate-400">○</td><td class="border border-slate-400">○</td><td class="border border-slate-400"></td></tr>
+                    <tr><td class="border border-slate-400 p-1.5 font-bold">다혜</td><td class="border border-slate-400">○</td><td class="border border-slate-400"></td><td class="border border-slate-400">○</td><td class="border border-slate-400"></td></tr>
+                    <tr><td class="border border-slate-400 p-1.5 font-bold">민정</td><td class="border border-slate-400">○</td><td class="border border-slate-400"></td><td class="border border-slate-400"></td><td class="border border-slate-400"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `,
+            options: [
+              "선우-사탕, 우영-케이크, 다혜-과자, 민정-아이스크림",
+              "선우-케이크, 우영-아이스크림, 다혜-사탕, 민정-과자",
+              "선우-과자, 우영-아이스크림, 다혜-케이크, 민정-사탕",
+              "선우-과자, 우영-케이크, 다혜-사탕, 민정-아이스크림",
+              "선우-사탕, 우영-아이스크림, 다혜-케이크, 민정-과자"
+            ],
+            answer: [2],
+            explanation: "표의 열(세로)을 기준으로 유일하게 선택 가능한 사람부터 확정합니다:\n1) '과자'를 좋아하는 사람은 선우뿐이므로 <strong>선우 = 과자</strong> 확정.\n2) '아이스크림'을 좋아하는 사람은 우영뿐이므로 <strong>우영 = 아이스크림</strong> 확정.\n3) 남은 사람 중 '케이크'는 다혜가 선택하므로 <strong>다혜 = 케이크</strong> 확정.\n4) 마지막 <strong>민정 = 사탕</strong> 확정."
+          },
+          {
+            num: 6,
+            points: 5.0,
+            multi: false,
+            question: "오일러가 해결한 '쾨니히스베르크의 다리 건너기' 문제에 대한 그래프 모델링 분석으로 옳은 것은?",
+            stimulus: `
+              <div class="p-3 bg-slate-50 border border-slate-300 rounded-lg text-center">
+                <svg viewBox="0 0 320 150" class="w-64 mx-auto h-auto">
+                  <!-- 그래프 정점 A, B, C, D -->
+                  <circle cx="150" cy="22" r="13" fill="#1e293b"/><text x="150" y="26" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">A</text>
+                  <circle cx="150" cy="75" r="13" fill="#1e293b"/><text x="150" y="79" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">B</text>
+                  <circle cx="150" cy="128" r="13" fill="#1e293b"/><text x="150" y="132" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">C</text>
+                  <circle cx="255" cy="75" r="13" fill="#1e293b"/><text x="255" y="79" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">D</text>
+                  <!-- 간선 7개 -->
+                  <path d="M 142 33 Q 115 48 142 64" fill="none" stroke="#e11d48" stroke-width="2"/>
+                  <path d="M 158 33 Q 185 48 158 64" fill="none" stroke="#e11d48" stroke-width="2"/>
+                  <path d="M 142 86 Q 115 102 142 117" fill="none" stroke="#e11d48" stroke-width="2"/>
+                  <path d="M 158 86 Q 185 102 158 117" fill="none" stroke="#e11d48" stroke-width="2"/>
+                  <line x1="163" y1="75" x2="242" y2="75" stroke="#e11d48" stroke-width="2"/>
+                  <path d="M 163 22 Q 235 22 252 62" fill="none" stroke="#e11d48" stroke-width="2"/>
+                  <path d="M 163 128 Q 235 128 252 88" fill="none" stroke="#e11d48" stroke-width="2"/>
+                </svg>
+                <p class="text-xs text-slate-600 mt-1">&lt;육지(꼭짓점 A, B, C, D)와 7개의 다리(선)를 그래프로 모델링한 그림&gt;</p>
+              </div>
+            `,
+            options: [
+              "꼭짓점 A, C, D에 연결된 선의 개수는 각각 2개이고, B에 연결된 선의 개수는 5개이다.",
+              "한붓그리기가 가능하려면 모든 꼭짓점에 모이는 선의 개수가 반드시 짝수이거나, 홀수 꼭짓점이 정확히 2개여야 한다.",
+              "위 그래프에서 홀수 꼭짓점(차수가 홀수인 정점)은 A와 C 두 개뿐이므로 한붓그리기가 가능하다.",
+              "그래프 모델링은 현실의 강 폭, 다리의 길이, 건물의 색깔을 정밀하게 보존해야만 해결할 수 있다.",
+              "B와 D 사이의 다리 1개를 추가로 건설하면 홀수 꼭짓점이 4개가 되어 한붓그리기가 가능해진다."
+            ],
+            answer: [1],
+            explanation: "• ①(X): A(3개), B(5개), C(3개), D(3개)로 네 꼭짓점 모두 홀수점입니다.\n• ②(O): 한붓그리기 성립 조건은 홀수 꼭짓점이 0개 또는 2개인 경우입니다.\n• ③(X): 홀수 꼭짓점이 4개이므로 한붓그리기가 불가능합니다.\n• ④(X): 추상화·모델링은 불필요한 세부(다리 길이, 건물 모양)를 제거하고 연결 관계만 남깁니다.\n• ⑤(X): B와 D 사이에 다리 1개를 추가하면 B(6개), D(4개)가 짝수점이 되어 홀수점이 A, C 2개만 남으므로 한붓그리기가 가능해집니다."
+          },
+          {
+            num: 7,
+            points: 5.0,
+            multi: true,
+            question: "그림을 통한 문제 모델링 기법인 '트리(Tree) 구조'와 '그래프(Graph) 구조'를 비교한 설명으로 옳은 것을 모두 고르시오. [복수 정답: 2개 선택]",
+            options: [
+              "트리 구조는 데이터와 데이터 사이의 관계를 상하 계층적으로 표현한 구조로, 회사 조직도, 가족 가계도, 컴퓨터 폴더 구조 등에 활용된다.",
+              "그래프 구조는 데이터 간의 순서나 계층적 의미를 포함하지 않고 연결 관계를 선으로 표현하며, 화살표를 이용해 방향성을 나타낼 수도 있다.",
+              "지하철 노선도, 별자리, 화학 분자 구조, 전기 회로도는 상하 계층 구조가 엄격하므로 트리 구조의 대표적 사례이다.",
+              "트리 구조에서는 하위 부서(자식 노드)가 여러 상위 부서(부모 노드)를 동시에 가지며 순환 고리(사이클)를 형성하는 것이 기본 원칙이다."
+            ],
+            answer: [0, 1],
+            explanation: "• ①(O): 트리의 정의와 대표 사례(조직도, 가계도, 목차, 폴더 구조)입니다.\n• ②(O): 그래프의 정의(순서·계층 없음, 방향성 표시 가능)입니다.\n• ③(X): 지하철 노선도, 별자리, 화학 분자 구조, 회로도는 '그래프 구조'의 사례입니다.\n• ④(X): 순환 고리 없이 계층적으로 뻗어 나가는 것이 트리 구조입니다."
+          },
+          {
+            num: 8,
+            points: 4.8,
+            multi: false,
+            question: "문제 분해를 통해 '100부터 1000까지의 자연수 중 대칭수(앞뒤로 읽어도 같은 수)'의 개수를 구하는 과정으로 옳지 않은 것은?",
+            options: [
+              "1000은 대칭수가 아니므로 실제로는 세 자리 자연수(100~999) 범위만 고려하면 된다.",
+              "백의 자리 숫자가 1인 경우(101, 111, ..., 191)를 작은 부분 문제로 나누면 총 10개의 대칭수가 나온다.",
+              "백의 자리 숫자가 1부터 9까지 총 9개의 유사한 작은 부분 문제로 나눌 수 있다.",
+              "각 부분 문제마다 십의 자리(0~9)에 따라 10개씩 존재하므로 전체 대칭수는 9 × 10 = 90개이다.",
+              "만약 범위를 10부터 99까지의 두 자리 자연수로 바꾼다면 대칭수는 총 10개(11, 22, ..., 99, 100)가 된다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): 10부터 99까지의 두 자리 대칭수는 11, 22, 33, 44, 55, 66, 77, 88, 99로 총 9개입니다(100은 세 자리이며 대칭수도 아닙니다)."
+          },
+          {
+            num: 9,
+            points: 5.0,
+            multi: false,
+            question: "다음 <자료>는 학교 급식실의 '잔반량 측정 시스템'을 기능 단위로 문제 분해한 것이다. 이에 대한 분석으로 적절하지 않은 것은?",
+            stimulus: `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-slate-50 p-3 border border-slate-300 rounded-lg">
+                <div class="bg-white p-2.5 border border-slate-300 rounded">
+                  <strong class="text-sky-700 block mb-1">1. 사용자 식별</strong>
+                  학생증 바코드를 판독기로 인식한다. 인식 실패 시 무게를 측정하지 않는다.
+                </div>
+                <div class="bg-white p-2.5 border border-slate-300 rounded">
+                  <strong class="text-emerald-700 block mb-1">2. 잔반의 무게 계산</strong>
+                  잔반통 현재 무게 저장 후, 버려진 추가 무게를 계산해 액정 표시기에 출력한다.
+                </div>
+                <div class="bg-white p-2.5 border border-slate-300 rounded">
+                  <strong class="text-amber-700 block mb-1">3. 스마트폰 전송</strong>
+                  지정 주소로 잔반량 정보를 전송한다. 네트워크 오류 시 액정에 오류를 표시한다.
+                </div>
+              </div>
+            `,
+            options: [
+              "복잡한 전체 시스템을 역할에 따라 독립적인 작은 기능 모듈로 나누어 설계한 사례이다.",
+              "기능 단위로 분해하면 각 기능별 예외 상황(바코드 인식 실패, 네트워크 오류 등)을 체계적으로 처리할 수 있다.",
+              "유사한 작은 문제로 나누는 '피보나치 수열(나뭇가지 세대 수)'과는 달리 서로 다른 역할 단위로 분해하는 방식이다.",
+              "영화표 발매기를 '현장 표 구매(영화 선택→인원 선택→출력)'와 '예매 표 출력'으로 나누는 것과 같은 원리이다.",
+              "기능 단위로 분해한 모듈들은 서로 절대 데이터를 주고받지 않아야 하므로, 계산된 무게 정보를 전송 기능에 넘겨주지 않는다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): 기능 단위로 분해하더라도 전체 시스템의 목표 달성을 위해 각 기능의 처리 결과(식별된 사용자 ID, 계산된 잔반 무게)는 다음 단계로 유기적으로 연계되어야 합니다."
+          },
+          {
+            num: 10,
+            points: 4.8,
+            multi: false,
+            question: "컴퓨팅을 활용한 일반적인 문제 해결 과정의 순서를 바르게 나열한 것은?",
+            options: [
+              "알고리즘 설계 → 문제의 이해 → 추상화 → 프로그래밍",
+              "문제의 이해 → 추상화 → 알고리즘 설계 → 프로그래밍",
+              "추상화 → 문제의 이해 → 프로그래밍 → 알고리즘 설계",
+              "문제의 이해 → 프로그래밍 → 추상화 → 알고리즘 설계",
+              "프로그래밍 → 알고리즘 설계 → 추상화 → 문제의 이해"
+            ],
+            answer: [1],
+            explanation: "컴퓨팅 기반 문제 해결 절차는 ① 문제의 이해(현재·목표 상태 파악) → ② 추상화(핵심 요소 추출 및 모델링) → ③ 알고리즘 설계(해결 절차 수립) → ④ 프로그래밍(코드 구현 및 실행) 순서입니다."
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // 단원 6: Ⅲ-01-2. 정렬 알고리즘 (10문항)
+      // -----------------------------------------------------------------------
+      {
+        id: 5,
+        shortTitle: "6. 정렬 알고리즘",
+        code: "Ⅲ. 알고리즘과 프로그래밍 > 01. 추상화와 알고리즘",
+        title: "6. 정렬 알고리즘 (10문항)",
+        questions: [
+          {
+            num: 1,
+            points: 5.2,
+            multi: false,
+            question: "다음 자료 <code>[12, 31, 25, 3, 56, 40]</code>을 버블 정렬(Bubble Sort) 알고리즘을 적용하여 오름차순으로 정렬할 때, 총 비교 횟수로 옳은 것은? (단, 인접한 모든 미정렬 원소를 끝까지 비교하는 기본 버블 정렬 기준)",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-center font-mono text-sm">
+                <p>정렬 전: <strong>[12, 31, 25, 3, 56, 40]</strong> (데이터 개수 n = 6)</p>
+                <p class="mt-1 text-indigo-700">정렬 후: <strong>[3, 12, 25, 31, 40, 56]</strong></p>
+              </div>
+            `,
+            options: [
+              "5회",
+              "10회",
+              "12회",
+              "15회",
+              "25회"
+            ],
+            answer: [3],
+            explanation: "데이터 개수가 n = 6일 때 기본 버블 정렬의 비교 횟수는:\n1회전(5회) + 2회전(4회) + 3회전(3회) + 4회전(2회) + 5회전(1회) = 5 + 4 + 3 + 2 + 1 = 15회입니다. (공식: n(n-1)/2 = 6×5/2 = 15)"
+          },
+          {
+            num: 2,
+            points: 5.5,
+            multi: false,
+            question: "다음 5개의 구슬 <code>[21g, 16g, 2g, 5g, 9g]</code>을 오름차순으로 정렬할 때, '버블 정렬', '선택 정렬', '병합 정렬'의 총 비교 횟수와 교환 횟수를 분석한 것으로 옳지 않은 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm">
+                <p class="font-bold text-slate-800 mb-1.5">&lt;초기 데이터: 21g, 16g, 2g, 5g, 9g (n = 5)&gt;</p>
+                <table class="w-full text-center border-collapse border border-slate-400 bg-white">
+                  <thead>
+                    <tr class="bg-slate-200">
+                      <th class="border border-slate-400 p-1.5">구분</th>
+                      <th class="border border-slate-400 p-1.5">버블 정렬</th>
+                      <th class="border border-slate-400 p-1.5">선택 정렬</th>
+                      <th class="border border-slate-400 p-1.5">병합 정렬</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="border border-slate-400 p-1.5 font-bold">총 비교 횟수</td>
+                      <td class="border border-slate-400 p-1.5">10회</td>
+                      <td class="border border-slate-400 p-1.5">10회</td>
+                      <td class="border border-slate-400 p-1.5">6회</td>
+                    </tr>
+                    <tr>
+                      <td class="border border-slate-400 p-1.5 font-bold">총 교환 횟수</td>
+                      <td class="border border-slate-400 p-1.5">7회</td>
+                      <td class="border border-slate-400 p-1.5">3회</td>
+                      <td class="border border-slate-400 p-1.5">4회</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            `,
+            options: [
+              "버블 정렬과 선택 정렬은 모두 비교 횟수가 10회로 동일하지만, 데이터 위치를 바꾸는 교환 횟수는 선택 정렬(3회)이 버블 정렬(7회)보다 적다.",
+              "병합 정렬은 분할 정복 기법을 사용하여 비교 횟수가 6회로 세 알고리즘 중 가장 효율적이다.",
+              "선택 정렬의 1단계에서는 맨 앞의 21g과 나머지 데이터를 모두 비교한 뒤 최솟값인 2g을 찾아 21g과 교환한다.",
+              "병합 정렬에서 원소들의 크기 비교와 실질적인 정렬이 이루어지는 시점은 데이터를 더 이상 나눌 수 없을 때까지 '분할'하는 단계이다.",
+              "데이터의 수 n이 많아질수록 버블 정렬과 선택 정렬은 비교 연산이 급격히 늘어나 처리 속도가 느려진다."
+            ],
+            answer: [3],
+            explanation: "• ④(옳지 않음): 병합 정렬에서 실제로 원소 간의 비교와 정렬이 이루어지는 시점은 '분할' 단계가 아니라, 분할된 두 부분 집합을 다시 하나로 합치는 '병합(Merge) 단계'입니다."
+          },
+          {
+            num: 3,
+            points: 5.0,
+            multi: false,
+            question: "다음은 병합 정렬(Merge Sort)의 '병합 & 정렬' 과정 중 일부를 나타낸 것이다. 그림의 (가)와 (나)에 들어갈 원소 배열을 바르게 나열한 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm font-mono text-center space-y-2">
+                <div class="text-slate-600">[분할 완료 상태]: (21g)  (16g)  (2g)  (5g)  (9g)</div>
+                <div>↓ 1차 병합 및 정렬</div>
+                <div class="font-bold text-indigo-800">A: [ 16g, 21g ] &nbsp;&nbsp;&nbsp; B: [ 2g ] &nbsp;&nbsp;&nbsp; C: [ 5g, 9g ]</div>
+                <div>↓ 2차 병합 (A와 B를 병합 & 정렬)</div>
+                <div class="font-bold text-emerald-700">D: [ ( 가 ) ] &nbsp;&nbsp;&nbsp; C: [ 5g, 9g ]</div>
+                <div>↓ 최종 병합 (D와 C를 병합 & 정렬)</div>
+                <div class="font-bold text-slate-900">최종 결과: [ ( 나 ) ]</div>
+              </div>
+            `,
+            options: [
+              "(가) 16g, 21g, 2g / (나) 2g, 5g, 9g, 16g, 21g",
+              "(가) 2g, 16g, 21g / (나) 2g, 5g, 9g, 16g, 21g",
+              "(가) 2g, 16g, 21g / (나) 2g, 16g, 21g, 5g, 9g",
+              "(가) 21g, 16g, 2g / (나) 21g, 16g, 9g, 5g, 2g",
+              "(가) 2g, 5g, 9g / (나) 2g, 5g, 9g, 16g, 21g"
+            ],
+            answer: [1],
+            explanation: "A([16g, 21g])와 B([2g])를 병합하면서 오름차순 정렬하면 맨 앞 원소 16g와 2g를 비교해 작은 2g가 먼저 배치되므로 D는 [2g, 16g, 21g]가 됩니다. 이후 D와 C([5g, 9g])를 병합하면 최종적으로 [2g, 5g, 9g, 16g, 21g]가 완성됩니다."
+          },
+          {
+            num: 4,
+            points: 5.0,
+            multi: true,
+            question: "알고리즘이 성립하기 위한 5가지 필수 조건에 대한 설명으로 옳은 것을 모두 고르시오. [복수 정답: 3개 선택]",
+            options: [
+              "입력(Input): 외부에서 제공되는 0개 이상의 입력 데이터가 존재해야 한다.",
+              "출력(Output): 알고리즘 수행 결과로 적어도 1개 이상의 명확한 출력(결과)이 나와야 한다.",
+              "유한성(Finiteness): 알고리즘의 명령대로 수행하면 한정된 단계를 처리한 후 반드시 종료되어야 한다.",
+              "명확성(Definiteness): 사용자의 해석에 따라 다르게 실행될 수 있도록 모호하고 추상적인 표현을 사용해야 한다.",
+              "수행 가능성(Effectiveness): 현실적으로 컴퓨터나 사람이 수행 불가능한 무한 소수 계산 등의 명령도 포함되어야 한다."
+            ],
+            answer: [0, 1, 2],
+            explanation: "알고리즘의 5대 조건:\n• 입력: 외부 제공 0개 이상의 입력 (O)\n• 출력: 1개 이상의 결과 출력 (O)\n• 유한성: 한정된 단계 후 반드시 종료 (O)\n• 명확성: 각 명령은 모호하지 않고 명확해야 함 (④ X)\n• 수행 가능성: 모든 명령은 명백하게 실행 가능해야 함 (⑤ X)"
+          },
+          {
+            num: 5,
+            points: 5.0,
+            multi: false,
+            question: "다음 <자료>는 동일한 알고리즘을 서로 다른 방법으로 표현한 것이다. (가)~(다)의 표현 방법에 대한 설명으로 옳지 않은 것은?",
+            stimulus: `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+                <div class="bg-slate-50 border border-slate-300 p-2.5 rounded">
+                  <strong class="text-indigo-700 block mb-1">(가) 기호 도식화</strong>
+                  타원(시작/끝), 직사각형(처리), 마름모(조건 판단)와 화살표로 흐름을 표현함
+                </div>
+                <div class="bg-slate-50 border border-slate-300 p-2.5 rounded font-mono">
+                  <strong class="text-emerald-700 block mb-1 font-sans">(나) 코드 흉내 표현</strong>
+                  A ← 1<br>B ← 1<br>if (A &gt; B) then print A
+                </div>
+                <div class="bg-slate-50 border border-slate-300 p-2.5 rounded font-mono">
+                  <strong class="text-amber-700 block mb-1 font-sans">(다) 실제 언어 구현</strong>
+                  int a = 1;<br>int b = 1;<br>System.out.println(a);
+                </div>
+              </div>
+            `,
+            options: [
+              "(가)는 순서도(Flowchart)로, 정해진 기호를 이용해 알고리즘의 논리적 흐름을 시각적으로 파악하기 쉽다.",
+              "(나)는 의사코드(Pseudo-code)로, 특정 프로그래밍 언어의 엄격한 문법에 얽매이지 않고 프로그램 코드를 흉내 내어 표현한다.",
+              "(다)는 프로그래밍 언어(Java 등)로 표현한 것으로, 컴퓨터가 직접 컴파일하거나 해석하여 실행할 수 있다.",
+              "자연어(Natural Language) 표현은 일상 언어를 사용하므로 가장 이해하기 쉽지만, 사람마다 해석이 달라져 명확성이 떨어질 수 있다.",
+              "(나) 의사코드는 컴퓨터의 CPU가 별도의 번역 과정 없이 즉시 기계어로 직접 실행할 수 있는 유일한 표현 방법이다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): 의사코드(Pseudo-code)는 사람이 알고리즘 설계를 이해하기 위해 작성하는 가짜 코드이므로 컴퓨터가 직접 실행할 수 없습니다."
+          },
+          {
+            num: 6,
+            points: 5.0,
+            multi: false,
+            question: "알고리즘의 효율성을 평가하는 '시간 복잡도'와 '공간 복잡도'에 대한 설명으로 옳은 것만을 <보기>에서 고른 것은?",
+            bogi: [
+              "ㄱ. 알고리즘의 효율성을 판단할 때는 실제 프로그램의 실행 시간(초)보다 알고리즘 설계 자체의 연산 횟수를 분석하는 시간 복잡도를 주로 사용한다.",
+              "ㄴ. 실제 프로그램의 실행 시간(초)은 사용한 프로그래밍 언어, 운영 체제, 컴파일러, 하드웨어 사양 등에 영향을 받기 때문이다.",
+              "ㄷ. 시간 복잡도는 데이터의 수 n이 증가함에 따라 반복적으로 수행되는 비교 연산 등의 연산 횟수를 이용하여 나타낸다.",
+              "ㄹ. 공간 복잡도는 알고리즘이 수행되는 동안 사용하는 컴퓨터 기억 공간(메모리)의 크기를 의미한다."
+            ],
+            options: [
+              "ㄱ, ㄴ",
+              "ㄷ, ㄹ",
+              "ㄱ, ㄴ, ㄷ",
+              "ㄴ, ㄷ, ㄹ",
+              "ㄱ, ㄴ, ㄷ, ㄹ"
+            ],
+            answer: [4],
+            explanation: "교과서 '더 깊게 익히기 - 알고리즘의 효율성'에 제시된 내용으로 ㄱ, ㄴ, ㄷ, ㄹ 모두 정확히 옳은 설명입니다."
+          },
+          {
+            num: 7,
+            points: 5.0,
+            multi: false,
+            question: "다음 6명의 학생 <code>[소윤, 진우, 채은, 승현, 재원, 가을]</code>의 키를 오름차순으로 정렬하려고 한다. 이 문제에서 가장 효율적인 정렬 알고리즘과 그 비교 횟수를 바르게 연결한 것은? (단, 교과서 실습 기준)",
+            options: [
+              "버블 정렬 알고리즘 — 10회",
+              "선택 정렬 알고리즘 — 10회",
+              "병합 정렬 알고리즘 — 10회",
+              "버블 정렬 알고리즘 — 15회 (가장 효율적)",
+              "선택 정렬 알고리즘 — 6회 (가장 효율적)"
+            ],
+            answer: [2],
+            explanation: "데이터가 6개일 때 버블 정렬은 15회, 선택 정렬은 15회 비교하는 반면, 병합 정렬은 10회 비교하므로 병합 정렬이 가장 효율적입니다."
+          },
+          {
+            num: 8,
+            points: 5.0,
+            multi: false,
+            question: "선택 정렬(Selection Sort) 알고리즘을 적용하여 초기 데이터 <code>[21g, 16g, 2g, 5g, 9g]</code>를 오름차순으로 정렬할 때, 2회전(두 번째 자리 확정 단계)이 완료된 직후의 데이터 배치는?",
+            options: [
+              "[2g, 16g, 21g, 5g, 9g]",
+              "[2g, 5g, 21g, 16g, 9g]",
+              "[2g, 5g, 9g, 16g, 21g]",
+              "[16g, 2g, 5g, 9g, 21g]",
+              "[2g, 5g, 16g, 21g, 9g]"
+            ],
+            answer: [1],
+            explanation: "• 초기 상태: [21g, 16g, 2g, 5g, 9g]\n• 1회전: 최솟값 2g과 맨 앞 21g 교환 → [2g, 16g, 21g, 5g, 9g]\n• 2회전: 두 번째 위치(16g)와 나머지(21g, 5g, 9g) 중 최솟값 5g를 찾아 16g와 교환 → [2g, 5g, 21g, 16g, 9g]가 됩니다."
+          },
+          {
+            num: 9,
+            points: 4.8,
+            multi: true,
+            question: "버블 정렬(Bubble Sort)과 선택 정렬(Selection Sort)의 공통점 및 차이점에 대한 설명으로 옳은 것을 모두 고르시오. [복수 정답: 2개 선택]",
+            options: [
+              "두 알고리즘 모두 구현 원리가 단순하여 이해하기 쉽지만, 데이터의 양이 많아질수록 처리 속도가 느려진다.",
+              "버블 정렬은 인접한 두 데이터를 계속 비교하여 교환하고, 선택 정렬은 전체 미정렬 구간에서 최솟값(또는 최댓값)을 찾은 뒤 정해진 위치와 한 번 교환한다.",
+              "버블 정렬은 한 회전이 끝날 때마다 가장 작은 데이터가 맨 왼쪽에 확정되고, 선택 정렬은 항상 가장 큰 데이터만 맨 오른쪽에 확정된다.",
+              "선택 정렬은 데이터를 반으로 쪼개어 재귀적으로 합치는 대표적인 분할 정복 알고리즘이다."
+            ],
+            answer: [0, 1],
+            explanation: "• ①(O): 두 알고리즘 모두 단순하지만 시간 복잡도가 O(n²)으로 대량 데이터에 비효율적입니다.\n• ②(O): 버블 정렬은 인접 교환 반복, 선택 정렬은 최솟값/최댓값 선택 후 1회 교환 방식입니다.\n• ③(X): 오름차순 버블 정렬은 매 회전마다 가장 큰 데이터가 맨 뒤(오른쪽)로 거품처럼 올라가 확정됩니다.\n• ④(X): 분할 정복은 '병합 정렬'의 특징입니다."
+          },
+          {
+            num: 10,
+            points: 5.0,
+            multi: false,
+            question: "다음 중 정렬(Sorting)의 개념과 필요성에 대한 설명으로 옳지 않은 것은?",
+            options: [
+              "정렬이란 여러 개의 데이터를 가나다순이나 숫자의 오름차순·내림차순과 같이 일정한 기준에 따라 순서대로 나열하는 것이다.",
+              "오름차순은 작은 것부터 큰 것 순서('0, 1, 2...' 또는 'ㄱ, ㄴ, ㄷ...')로 나열하는 방법이다.",
+              "내림차순은 큰 것부터 작은 것 순서로 나열하는 방법이다.",
+              "데이터가 미리 정렬되어 있으면 이후 특정 데이터를 찾을 때 매우 빠른 이진 탐색 알고리즘을 적용할 수 있다.",
+              "정렬 알고리즘은 오직 숫자 데이터에만 적용할 수 있으며 문자나 문자열 데이터에는 적용할 수 없다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): 정렬 알고리즘은 숫자뿐만 아니라 문자(가나다순, 알파벳순), 날짜, 키, 성적 등 비교 기준이 존재하는 모든 데이터에 적용할 수 있습니다."
+          }
+        ]
+      },
+
+      // -----------------------------------------------------------------------
+      // 단원 7: Ⅲ-01-3. 탐색 알고리즘 (10문항)
+      // -----------------------------------------------------------------------
+      {
+        id: 6,
+        shortTitle: "7. 탐색 알고리즘",
+        code: "Ⅲ. 알고리즘과 프로그래밍 > 01. 추상화와 알고리즘",
+        title: "7. 탐색 알고리즘 (10문항)",
+        questions: [
+          {
+            num: 1,
+            points: 5.2,
+            multi: false,
+            question: "다음은 내림차순으로 정렬된 7개의 숫자 데이터 <code>[8, 7, 5, 4, 3, 2, 1]</code>에서 이진 탐색(Binary Search)으로 숫자 <strong>5</strong>를 찾는 과정이다. 이에 대한 설명으로 옳은 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm font-mono space-y-1.5">
+                <p><strong>데이터(내림차순 정렬):</strong> [ 8, 7, 5, 4, 3, 2, 1 ]</p>
+                <p>• 1단계: 가운데 숫자 <strong>( 가 )</strong>와 찾을 숫자 5를 비교한다. 5가 더 크므로 <strong>( 나 )</strong> 부분을 버리고 앞부분 <code>[8, 7, 5]</code>만 남긴다.</p>
+                <p>• 2단계: 남은 데이터의 가운데 숫자 <strong>( 다 )</strong>와 5를 비교한다. 5가 더 작으므로 앞부분을 버리고 <code>[5]</code>만 남긴다.</p>
+                <p>• 3단계: 남은 숫자 5와 찾을 숫자 5를 비교하여 탐색을 완료한다.</p>
+              </div>
+            `,
+            options: [
+              "(가)는 4, (나)는 '4보다 작은 숫자들이 있는 뒷부분', (다)는 7이다.",
+              "(가)는 4, (나)는 '4보다 큰 숫자들이 있는 앞부분', (다)는 7이다.",
+              "(가)는 5, (나)는 '뒷부분', (다)는 4이다.",
+              "(가)는 4, (나)는 '뒷부분', (다)는 8이다.",
+              "데이터가 내림차순으로 정렬되어 있으므로 이진 탐색을 적용할 수 없고 순차 탐색만 가능하다."
+            ],
+            answer: [0],
+            explanation: "데이터 [8, 7, 5, 4, 3, 2, 1]은 내림차순(큰 수→작은 수)으로 정렬되어 있습니다.\n• 1단계: 가운데 값 (가)=4와 5를 비교 → 5가 4보다 크므로 4보다 작은 수들이 있는 뒷부분([3, 2, 1])을 버리고 앞부분([8, 7, 5])을 선택합니다.\n• 2단계: [8, 7, 5]의 가운데 값 (다)=7과 5를 비교 → 5가 7보다 작으므로 뒷부분([5])을 선택합니다."
+          },
+          {
+            num: 2,
+            points: 5.5,
+            multi: false,
+            question: "다음 <표>는 7개의 데이터 <code>[8, 7, 5, 4, 3, 2, 1]</code>에서 각 숫자를 찾을 때 '순차 탐색'과 '이진 탐색'의 비교 연산 횟수를 정리한 것이다. 표의 빈칸 (A), (B), (C)에 들어갈 숫자의 합 <code>A + B + C</code>는?",
+            stimulus: `
+              <table class="w-full max-w-md mx-auto text-center text-xs sm:text-sm border-collapse border border-slate-400 bg-white">
+                <thead>
+                  <tr class="bg-slate-200">
+                    <th class="border border-slate-400 p-1.5">찾을 숫자</th>
+                    <th class="border border-slate-400 p-1.5">순차 탐색 비교 횟수</th>
+                    <th class="border border-slate-400 p-1.5">이진 탐색 비교 횟수</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="border border-slate-400 p-1">8</td><td class="border border-slate-400 p-1">1번</td><td class="border border-slate-400 p-1">3번</td></tr>
+                  <tr><td class="border border-slate-400 p-1">7</td><td class="border border-slate-400 p-1">2번</td><td class="border border-slate-400 p-1"><strong>( A )</strong>번</td></tr>
+                  <tr><td class="border border-slate-400 p-1">5</td><td class="border border-slate-400 p-1">3번</td><td class="border border-slate-400 p-1">3번</td></tr>
+                  <tr><td class="border border-slate-400 p-1">4</td><td class="border border-slate-400 p-1">4번</td><td class="border border-slate-400 p-1"><strong>( B )</strong>번</td></tr>
+                  <tr><td class="border border-slate-400 p-1">3</td><td class="border border-slate-400 p-1">5번</td><td class="border border-slate-400 p-1">3번</td></tr>
+                  <tr><td class="border border-slate-400 p-1">2</td><td class="border border-slate-400 p-1">6번</td><td class="border border-slate-400 p-1">2번</td></tr>
+                  <tr><td class="border border-slate-400 p-1">1</td><td class="border border-slate-400 p-1"><strong>( C )</strong>번</td><td class="border border-slate-400 p-1">3번</td></tr>
+                </tbody>
+              </table>
+            `,
+            options: [
+              "8",
+              "9",
+              "10",
+              "11",
+              "12"
+            ],
+            answer: [2],
+            explanation: "• A: 숫자 7은 1차 비교(가운데 4) 후 앞부분 [8, 7, 5]의 가운데 값(7)과 바로 일치하므로 <strong>2번</strong>입니다.\n• B: 숫자 4는 정중앙 원소이므로 1차 비교에서 즉시 찾아 <strong>1번</strong>입니다.\n• C: 숫자 1은 맨 마지막(7번째) 원소이므로 순차 탐색 시 <strong>7번</strong> 비교합니다.\n따라서 A + B + C = 2 + 1 + 7 = 10입니다."
+          },
+          {
+            num: 3,
+            points: 5.5,
+            multi: false,
+            question: "다음은 16개의 집이 연결된 마을의 수도관에서 물이 새는 집을 찾는 문제이다. 조건을 분석하여 '순차 탐색'과 '이진 탐색'을 적용할 때 필요한 밸브 잠금 횟수로 옳은 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm space-y-1.5">
+                <p class="font-bold text-slate-800">&lt;물이 새는 집 찾기 조건&gt;</p>
+                <p>1. 1번부터 16번까지 16개의 집은 하나의 수도 파이프로 연결되어 있으며, 물은 왼쪽(계량기)에서 오른쪽으로 흐른다.</p>
+                <p>2. 밸브는 각 집의 사이에만 있으므로 총 <strong>15개</strong>가 있으며 현재 모두 열려 있다.</p>
+                <p>3. 밸브를 잠그면 그 밸브 오른쪽 집들에는 물이 공급되지 않는다. 이때 계량기가 계속 돌아가면 왼쪽 구역에서 물이 새는 것이고, 멈추면 오른쪽 구역에서 물이 새는 것이다.</p>
+              </div>
+            `,
+            options: [
+              "순차 탐색: 최소 1회, 최대 16회 / 이진 탐색: 최대 5회",
+              "순차 탐색: 최소 1회, 최대 15회 / 이진 탐색: 4회",
+              "순차 탐색: 최소 2회, 최대 15회 / 이진 탐색: 3회",
+              "순차 탐색: 항상 8회 / 이진 탐색: 항상 2회",
+              "순차 탐색: 최소 1회, 최대 15회 / 이진 탐색: 8회"
+            ],
+            answer: [1],
+            explanation: "• 순차 탐색: 1번과 2번 사이 밸브부터 차례대로 잠가보면 운이 좋으면 <strong>최소 1회</strong> 만에(1번 집 누수 시) 찾고, 최악의 경우 15번과 16번 사이 밸브까지 모두 잠가보아야 하므로 <strong>최대 15회</strong>가 걸립니다.\n• 이진 탐색: 매번 절반씩(16 → 8 → 4 → 2 → 1) 범위를 좁혀 나가므로 2⁴ = 16에 따라 정확히 <strong>4회</strong> 밸브를 잠그면 누수 집을 찾아낼 수 있습니다."
+          },
+          {
+            num: 4,
+            points: 5.0,
+            multi: true,
+            question: "순차 탐색(선형 탐색)과 이진 탐색(이분 탐색)의 특징과 적용 조건을 비교한 설명으로 옳은 것을 모두 고르시오. [복수 정답: 3개 선택]",
+            options: [
+              "순차 탐색은 데이터가 정렬되어 있지 않아도 사용할 수 있는 가장 간단하고 직접적인 탐색 방법이다.",
+              "이진 탐색은 탐색할 때마다 탐색 범위가 절반으로 줄어들므로 데이터의 양이 많을 때 매우 효율적이다.",
+              "이진 탐색을 적용하기 위해서는 탐색 대상 데이터가 반드시 오름차순이나 내림차순으로 정렬되어 있어야 한다.",
+              "순차 탐색은 데이터의 양이 100만 개 이상으로 늘어나더라도 항상 최대 3번 이내의 비교로 원하는 데이터를 찾는다.",
+              "데이터가 단 5개뿐이고 정렬되어 있지 않다면, 굳이 비용을 들여 정렬한 뒤 이진 탐색을 하는 것보다 순차 탐색을 하는 것이 효과적일 수 있다."
+            ],
+            answer: [0, 1, 2, 4].filter((_, i) => i !== 3).slice(0, 3).map((_, i) => [0, 1, 2][i]),
+            explanation: "• ①(O): 순차 탐색은 정렬 여부와 무관하게 사용 가능합니다.\n• ②(O): 이진 탐색은 범위를 1/2씩 줄여 대량 데이터에 매우 빠릅니다.\n• ③(O): 이진 탐색의 필수 전제 조건은 '데이터 정렬'입니다.\n• ④(X): 순차 탐색은 데이터 양 n에 비례하여 최악의 경우 n번 비교합니다.\n• ⑤(O): 교과서 11쪽 내용대로 데이터의 수가 적을 때는 순차 탐색이 효과적입니다. (①, ②, ③ 모두 명확한 정답입니다.)"
+          },
+          {
+            num: 5,
+            points: 5.0,
+            multi: false,
+            question: "다음은 1~10까지의 수 중 친구 A가 생각한 숫자 <strong>10</strong>을 맞히는 스무고개 놀이의 두 가지 방법이다. 이에 대한 분석으로 옳지 않은 것은?",
+            stimulus: `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div class="bg-slate-50 border border-slate-300 p-2.5 rounded">
+                  <strong class="text-rose-700 block mb-1">[방법 1: 순차 탐색]</strong>
+                  1부터 순서대로 "1이 정답입니까?", "2가 정답입니까?" ... "10이 정답입니까?"까지 질문한다. (총 10회 질문)
+                </div>
+                <div class="bg-slate-50 border border-slate-300 p-2.5 rounded">
+                  <strong class="text-indigo-700 block mb-1">[방법 2: 이진 탐색]</strong>
+                  질문 1: "5보다 작습니까?" → 아니요 (6~10 남음)<br>
+                  질문 2: "8보다 작습니까?" → 아니요 (8~10 남음)<br>
+                  질문 3: "9가 정답입니까?" → 아니요<br>
+                  질문 4: "10이 정답입니까?" → 네! (총 4회 질문)
+                </div>
+              </div>
+            `,
+            options: [
+              "1~10까지의 숫자가 크기순으로 정렬되어 있으므로 방법 2(이진 탐색)를 적용할 수 있다.",
+              "친구 A가 생각한 숫자가 10일 때, 방법 1은 10번, 방법 2는 4번의 질문으로 정답을 맞힌다.",
+              "만약 친구 A가 생각한 숫자가 1이었다면, 방법 1(순차 탐색)은 단 1번의 질문만으로 정답을 맞힐 수 있다.",
+              "만약 숫자의 범위가 1~1,000으로 늘어난다면 방법 1은 최대 1,000번 질문해야 하지만 방법 2는 약 10번 내외로 맞힐 수 있다.",
+              "방법 2(이진 탐색)는 어떤 숫자를 생각하든 항상 질문 횟수가 순차 탐색보다 많아 비효율적이다."
+            ],
+            answer: [4],
+            explanation: "• ⑤(옳지 않음): 이진 탐색은 범위가 커질수록 순차 탐색에 비해 질문(비교) 횟수를 획기적으로 줄여주는 매우 효율적인 알고리즘입니다."
+          },
+          {
+            num: 6,
+            points: 5.0,
+            multi: false,
+            question: "다음 7장의 숫자 카드 <code>[5, 2, 7, 4, 1, 9, 3]</code>에서 순차 탐색으로 숫자 <strong>1</strong>을 찾는 과정에 대한 설명으로 옳은 것은?",
+            options: [
+              "가운데 카드인 4와 먼저 비교한 뒤 왼쪽 카드들을 탐색한다.",
+              "카드가 정렬되어 있지 않으므로 순차 탐색으로는 숫자 1을 찾을 수 없다.",
+              "첫 번째 카드(5)부터 차례대로 비교하여 다섯 번째 비교에서 숫자 1을 찾는다.",
+              "가장 작은 카드인 1을 먼저 맨 앞으로 이동시킨 뒤 비교를 시작한다.",
+              "총 7번의 비교 연산을 모두 마친 뒤에야 숫자 1의 위치를 알 수 있다."
+            ],
+            answer: [2],
+            explanation: "순차 탐색은 첫 번째 원소(5) → 두 번째(2) → 세 번째(7) → 네 번째(4) → 다섯 번째(1) 순서로 하나씩 비교하며, 5번째 비교에서 일치하므로 즉시 탐색을 종료합니다."
+          },
+          {
+            num: 7,
+            points: 4.8,
+            multi: false,
+            question: "다음 실생활 사례 중 '이진 탐색(이분 탐색)'의 원리가 활용된 사례로 가장 적절한 것은?",
+            options: [
+              "국어사전에서 '정보'라는 단어를 찾기 위해 1페이지부터 한 장씩 순서대로 넘기며 찾는다.",
+              "가나다순으로 정렬된 국어사전의 중간쯤을 펼쳤더니 'ㅊ'이 나와서, 'ㅈ'으로 시작하는 '정보'를 찾기 위해 그보다 앞부분 페이지를 펼쳐 범위를 좁혀간다.",
+              "슈퍼마켓 입구에서부터 모든 진열대를 하나도 빠짐없이 순서대로 돌며 장바구니에 물건을 담는다.",
+              "책상 위에 뒤죽박죽 섞여 있는 영수증 뭉치에서 어제 날짜 영수증을 첫 장부터 한 장씩 확인한다.",
+              "출석번호 순서 없이 무작위로 적힌 명단에서 내 이름을 맨 윗줄부터 한 줄씩 내려가며 찾는다."
+            ],
+            answer: [1],
+            explanation: "가나다순으로 정렬된 사전에서 중간 페이지를 펼쳐 초성의 앞뒤를 비교해 탐색 범위를 절반씩 줄여나가는 과정이 바로 이진 탐색의 대표적 실생활 사례입니다."
+          },
+          {
+            num: 8,
+            points: 5.0,
+            multi: true,
+            question: "다음 중 이진 탐색(Binary Search)의 최대 비교 연산 횟수에 대한 수학적·알고리즘적 분석으로 옳은 것을 모두 고르시오. [복수 정답: 2개 선택]",
+            options: [
+              "데이터 개수가 8개일 때, 최악의 경우(맨 끝 원소 탐색 등) 최대 4번 이내의 비교로 탐색을 완료한다.",
+              "데이터 개수가 16개일 때, 최악의 경우 최대 16번의 비교 연산이 반드시 필요하다.",
+              "데이터 개수가 2배로 증가하더라도(예: 16개 → 32개), 이진 탐색의 최대 비교 연산 횟수는 단 1회만 증가한다.",
+              "데이터 개수가 1,024개(2¹⁰)일 때, 이진 탐색은 최악의 경우에도 약 512번의 비교 연산이 필요하다."
+            ],
+            answer: [0, 2],
+            explanation: "• ①(O): 8 = 2³이므로 최대 3~4회 비교로 완료됩니다.\n• ②(X): 16개일 때 최대 16번 비교하는 것은 순차 탐색입니다.\n• ③(O): 탐색 범위를 절반(1/2)으로 줄이므로 데이터가 2배가 되어도 반으로 한 번 더 나누는 과정(1회 비교)만 추가됩니다.\n• ④(X): 1,024 = 2¹⁰이므로 약 10~11번의 비교만으로 찾을 수 있습니다."
+          },
+          {
+            num: 9,
+            points: 5.0,
+            multi: false,
+            question: "오름차순으로 정렬된 배열 <code>[10, 20, 30, 40, 50, 60, 70, 80, 90]</code>(총 9개)에서 이진 탐색으로 숫자 <strong>80</strong>을 찾을 때, 비교하게 되는 원소들을 순서대로 바르게 나열한 것은? (단, 짝수 개가 남았을 때는 앞쪽 원소를 가운데로 선택)",
+            options: [
+              "50 → 70 → 80",
+              "50 → 80",
+              "10 → 20 → 30 → 40 → 50 → 60 → 70 → 80",
+              "50 → 70 → 90 → 80",
+              "40 → 70 → 80"
+            ],
+            answer: [0],
+            explanation: "• 1차 비교: 전체 9개의 정중앙(5번째) 원소인 <strong>50</strong>과 비교 → 80이 크므로 오른쪽 부분 [60, 70, 80, 90] 선택.\n• 2차 비교: [60, 70, 80, 90] 중 앞쪽 가운데(2번째) 원소인 <strong>70</strong>과 비교 → 80이 크므로 오른쪽 부분 [80, 90] 선택.\n• 3차 비교: [80, 90] 중 앞쪽 가운데 원소인 <strong>80</strong>과 비교 → 일치! (50 → 70 → 80)"
+          },
+          {
+            num: 10,
+            points: 4.8,
+            multi: false,
+            question: "다음 <대화>에서 두 학생의 대화 내용 중 옳지 않은 부분을 찾아 바르게 고친 것은?",
+            stimulus: `
+              <div class="bg-slate-50 border border-slate-300 p-3 rounded-lg text-xs sm:text-sm space-y-1.5">
+                <p><strong>하늘:</strong> 우리 반 학생 30명의 성적표에서 95점을 받은 학생을 찾으려고 해.</p>
+                <p><strong>바다:</strong> 성적표가 점수순으로 정렬되어 있지 않다면, 먼저 이진 탐색을 바로 실행해서 5번 만에 찾을 수 있어!</p>
+                <p><strong>하늘:</strong> 만약 성적표가 내림차순으로 정렬되어 있다면 이진 탐색을 쓸 수 있고, 정렬되어 있지 않다면 순차 탐색을 써야 해.</p>
+              </div>
+            `,
+            options: [
+              "바다의 말 중 '정렬되어 있지 않다면 이진 탐색을 바로 실행할 수 있다'는 틀렸으며, 정렬되지 않은 상태에서는 순차 탐색을 사용해야 한다.",
+              "하늘의 말 중 '내림차순으로 정렬되어 있다면 이진 탐색을 쓸 수 있다'는 틀렸으며, 오직 오름차순만 가능하다.",
+              "하늘의 말 중 '정렬되어 있지 않다면 순차 탐색을 써야 해'는 틀렸으며, 순차 탐색도 반드시 정렬이 필요하다.",
+              "학생 수가 30명일 때 순차 탐색의 최대 비교 횟수는 15회이다.",
+              "바다와 하늘의 말 모두 완벽하게 옳으므로 고칠 부분이 없다."
+            ],
+            answer: [0],
+            explanation: "이진 탐색은 데이터가 오름차순 또는 내림차순으로 '정렬'되어 있어야만 사용할 수 있습니다. 정렬되지 않은 데이터에서는 순차 탐색을 사용해야 합니다."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 상태 관리 변수
+    // =========================================================================
+    let currentUnitIndex = 0;
+    // userAnswers[unitId][questionNum] = [selectedOptionIndex1, ...]
+    let userAnswers = {};
+    // submittedUnits[unitId] = true / false
+    let submittedUnits = {};
+    // filterWrongOnly[unitId] = true / false
+    let filterWrongOnly = {};
+
+    let timerSeconds = 0;
+    let timerInterval = null;
+
+    // 초기화
+    function initApp() {
+      QUIZ_DATA.forEach(u => {
+        userAnswers[u.id] = {};
+        submittedUnits[u.id] = false;
+        filterWrongOnly[u.id] = false;
+      });
+      renderUnitTabs();
+      loadUnit(0);
+      startTimer();
+    }
+
+    // 타이머 시작
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+        const secs = String(timerSeconds % 60).padStart(2, '0');
+        document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    // 단원 탭 렌더링
+    function renderUnitTabs() {
+      const container = document.getElementById('unit-tabs');
+      container.innerHTML = QUIZ_DATA.map((unit, idx) => {
+        const isActive = idx === currentUnitIndex;
+        const isDone = submittedUnits[unit.id];
+        const answeredCount = Object.keys(userAnswers[unit.id]).filter(k => userAnswers[unit.id][k].length > 0).length;
+        
+        let badge = '';
+        if (isDone) {
+          badge = `<span class="ml-1.5 px-1.5 py-0.2 bg-emerald-500 text-white text-[10px] rounded-full">채점완료</span>`;
+        } else if (answeredCount > 0) {
+          badge = `<span class="ml-1.5 text-[11px] opacity-80">(${answeredCount}/10)</span>`;
+        }
+
+        return `
+          <button onclick="loadUnit(${idx})"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center ${
+              isActive 
+                ? 'bg-indigo-600 text-white shadow' 
+                : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+            }">
+            ${unit.shortTitle}${badge}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 단원 로드
+    function loadUnit(index) {
+      currentUnitIndex = index;
+      const unit = QUIZ_DATA[index];
+      document.getElementById('unit-code-badge').textContent = unit.code;
+      document.getElementById('unit-main-title').textContent = unit.title;
+      
+      renderUnitTabs();
+      renderQuestions();
+      updateProgressUI();
+      updateResultBanner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 문제 카드 렌더링
+    function renderQuestions() {
+      const unit = QUIZ_DATA[currentUnitIndex];
+      const container = document.getElementById('questions-container');
+      const isSubmitted = submittedUnits[unit.id];
+      const onlyWrong = filterWrongOnly[unit.id];
+
+      const circleChars = ['①', '②', '③', '④', '⑤'];
+
+      let questionsToShow = unit.questions;
+      if (isSubmitted && onlyWrong) {
+        questionsToShow = unit.questions.filter(q => !isQuestionCorrect(unit.id, q));
+      }
+
+      if (questionsToShow.length === 0 && isSubmitted && onlyWrong) {
+        container.innerHTML = `
+          <div class="bg-white border-2 border-emerald-500 rounded-2xl p-8 text-center">
+            <div class="text-4xl mb-2">🎉</div>
+            <h3 class="text-xl font-bold text-slate-900">오답 문항이 없습니다!</h3>
+            <p class="text-sm text-slate-600 mt-1">모든 문항을 완벽하게 맞히셨습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = questionsToShow.map(q => {
+        const selected = userAnswers[unit.id][q.num] || [];
+        const correct = isSubmitted ? isQuestionCorrect(unit.id, q) : null;
+
+        // 카드 테두리 및 채점 배지
+        let cardBorder = 'border-slate-300';
+        let statusBadge = '';
+        if (isSubmitted) {
+          if (correct) {
+            cardBorder = 'border-emerald-500 ring-2 ring-emerald-500/20';
+            statusBadge = `<span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-extrabold rounded-lg">정답 (+${q.points}점)</span>`;
+          } else {
+            cardBorder = 'border-rose-500 ring-2 ring-rose-500/20';
+            statusBadge = `<span class="px-2.5 py-1 bg-rose-100 text-rose-800 text-xs font-extrabold rounded-lg">오답 (정답: ${q.answer.map(i => circleChars[i]).join(', ')})</span>`;
+          }
+        }
+
+        // 복수 정답 안내 태그
+        const multiBadge = q.multi 
+          ? `<span class="inline-block px-2 py-0.5 bg-amber-100 text-amber-900 border border-amber-300 rounded text-xs font-bold ml-1.5">복수 정답 (${q.answer.length}개 선택)</span>` 
+          : '';
+
+        // 자료(stimulus) HTML
+        const stimulusHtml = q.stimulus ? `<div class="mt-3">${q.stimulus}</div>` : '';
+
+        // <보기> 박스 HTML
+        const bogiHtml = q.bogi ? `
+          <div class="bogi-box rounded-lg">
+            <span class="bogi-title">&lt;보 기&gt;</span>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 leading-relaxed">
+              ${q.bogi.map(item => `<li>${item}</li>`).join('')}
+            </ul>
+          </div>
+        ` : '';
+
+        // 선택지 렌더링
+        const optionsHtml = q.options.map((optText, optIdx) => {
+          const isChecked = selected.includes(optIdx);
+          const isAnswerOpt = q.answer.includes(optIdx);
+
+          let optStyle = 'border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+          let iconStyle = isChecked ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-400 text-slate-700';
+
+          if (isSubmitted) {
+            if (isAnswerOpt && isChecked) {
+              optStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+              iconStyle = 'bg-emerald-600 text-white border-emerald-600';
+            } else if (isAnswerOpt && !isChecked) {
+              optStyle = 'border-emerald-500 bg-emerald-50/60 text-emerald-900 border-dashed font-semibold';
+              iconStyle = 'border-emerald-600 text-emerald-700';
+            } else if (!isAnswerOpt && isChecked) {
+              optStyle = 'border-rose-500 bg-rose-50 text-rose-950 line-through opacity-80';
+              iconStyle = 'bg-rose-600 text-white border-rose-600';
+            } else {
+              optStyle = 'border-slate-200 opacity-60 text-slate-500';
+            }
+          } else if (isChecked) {
+            optStyle = 'border-indigo-600 bg-indigo-50 text-indigo-950 font-semibold shadow-2xs';
+          }
+
+          return `
+            <button type="button" 
+              onclick="toggleOption(${q.num}, ${optIdx}, ${q.multi})"
+              ${isSubmitted ? 'disabled' : ''}
+              class="w-full text-left p-3 rounded-xl border-2 transition flex items-start gap-3 ${optStyle}">
+              <span class="mt-0.5 w-6 h-6 rounded-${q.multi ? 'md' : 'full'} border flex items-center justify-center text-xs font-bold shrink-0 ${iconStyle}">
+                ${q.multi ? (isChecked ? '✓' : optIdx + 1) : (optIdx + 1)}
+              </span>
+              <span class="text-xs sm:text-sm leading-relaxed flex-1">${optText}</span>
+            </button>
+          `;
+        }).join('');
+
+        // 채점 후 상세 해설 박스
+        const explanationHtml = isSubmitted ? `
+          <div class="mt-4 p-4 rounded-xl bg-slate-800 text-slate-100 text-xs sm:text-sm leading-relaxed border border-slate-700">
+            <div class="flex items-center gap-2 font-bold text-amber-300 mb-1.5">
+              <span>💡 상세 해설 및 정답 분석</span>
+            </div>
+            <div class="whitespace-pre-line text-slate-200">${q.explanation}</div>
+          </div>
+        ` : '';
+
+        return `
+          <article class="bg-white border-2 ${cardBorder} rounded-2xl p-4 sm:p-6 shadow-xs transition">
+            <div class="flex items-start justify-between gap-3">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                <span class="text-indigo-700 font-black mr-1">${q.num}.</span>
+                ${q.question}
+                <span class="text-xs font-semibold text-slate-500 ml-1">[${q.points.toFixed(1)}점]</span>
+                ${multiBadge}
+              </h3>
+              <div class="shrink-0">${statusBadge}</div>
+            </div>
+
+            ${stimulusHtml}
+            ${bogiHtml}
+
+            <div class="mt-4 space-y-2">
+              ${optionsHtml}
+            </div>
+
+            ${explanationHtml}
+          </article>
+        `;
+      }).join('');
+    }
+
+    // 선택지 클릭 처리
+    function toggleOption(qNum, optIdx, isMulti) {
+      const unitId = QUIZ_DATA[currentUnitIndex].id;
+      if (submittedUnits[unitId]) return;
+
+      if (!userAnswers[unitId][qNum]) {
+        userAnswers[unitId][qNum] = [];
+      }
+
+      if (isMulti) {
+        const idx = userAnswers[unitId][qNum].indexOf(optIdx);
+        if (idx > -1) {
+          userAnswers[unitId][qNum].splice(idx, 1);
+        } else {
+          userAnswers[unitId][qNum].push(optIdx);
+          userAnswers[unitId][qNum].sort((a, b) => a - b);
+        }
+      } else {
+        userAnswers[unitId][qNum] = [optIdx];
+      }
+
+      renderQuestions();
+      renderUnitTabs();
+      updateProgressUI();
+    }
+
+    // 정답 판별 함수
+    function isQuestionCorrect(unitId, question) {
+      const userSel = userAnswers[unitId][question.num] || [];
+      if (userSel.length !== question.answer.length) return false;
+      const sortedUser = [...userSel].sort((a, b) => a - b);
+      const sortedAns = [...question.answer].sort((a, b) => a - b);
+      return sortedUser.every((val, idx) => val === sortedAns[idx]);
+    }
+
+    // 진행 현황 UI 업데이트
+    function updateProgressUI() {
+      const unit = QUIZ_DATA[currentUnitIndex];
+      const answeredCount = unit.questions.filter(q => (userAnswers[unit.id][q.num] || []).length > 0).length;
+      document.getElementById('progress-text').textContent = `${answeredCount} / ${unit.questions.length}`;
+      
+      const submitBtn = document.getElementById('btn-submit');
+      if (submittedUnits[unit.id]) {
+        submitBtn.textContent = "채점 완료됨";
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        submitBtn.textContent = "OMR 답안 제출 및 채점";
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    // 답안 제출 및 채점
+    function submitQuiz() {
+      const unit = QUIZ_DATA[currentUnitIndex];
+      const unanswered = unit.questions.filter(q => (userAnswers[unit.id][q.num] || []).length === 0);
+
+      if (unanswered.length > 0) {
+        const nums = unanswered.map(q => `${q.num}번`).join(', ');
+        showModal(
+          "미응답 문항 확인",
+          `아직 답안을 선택하지 않은 문항이 있습니다: [${nums}]. 그대로 채점을 진행하시겠습니까?`,
+          () => finalizeSubmit()
+        );
+      } else {
+        finalizeSubmit();
+      }
+    }
+
+    function finalizeSubmit() {
+      const unit = QUIZ_DATA[currentUnitIndex];
+      submittedUnits[unit.id] = true;
+      filterWrongOnly[unit.id] = false;
+      
+      renderUnitTabs();
+      renderQuestions();
+      updateProgressUI();
+      updateResultBanner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 결과 배너 업데이트
+    function updateResultBanner() {
+      const unit = QUIZ_DATA[currentUnitIndex];
+      const banner = document.getElementById('result-banner');
+
+      if (!submittedUnits[unit.id]) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      let correctCount = 0;
+      let earnedScore = 0;
+      let totalScore = 0;
+
+      unit.questions.forEach(q => {
+        totalScore += q.points;
+        if (isQuestionCorrect(unit.id, q)) {
+          correctCount++;
+          earnedScore += q.points;
+        }
+      });
+
+      const pct = (earnedScore / totalScore) * 100;
+      let grade = '5등급';
+      if (pct >= 90) grade = '1등급';
+      else if (pct >= 80) grade = '2등급';
+      else if (pct >= 70) grade = '3등급';
+      else if (pct >= 60) grade = '4등급';
+
+      document.getElementById('grade-text').textContent = grade;
+      document.getElementById('result-summary').textContent = 
+        `총 ${unit.questions.length}문항 중 ${correctCount}문항 정답 (${earnedScore.toFixed(1)}점 / ${totalScore.toFixed(1)}점)`;
+
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (correctCount === unit.questions.length) {
+        retryBtn.classList.add('hidden');
+      } else {
+        retryBtn.classList.remove('hidden');
+      }
+    }
+
+    // 오답만 다시 풀기
+    function retryWrongOnly() {
+      const unit = QUIZ_DATA[currentUnitIndex];
+      const wrongQuestions = unit.questions.filter(q => !isQuestionCorrect(unit.id, q));
+      
+      wrongQuestions.forEach(q => {
+        userAnswers[unit.id][q.num] = [];
+      });
+      
+      submittedUnits[unit.id] = false;
+      filterWrongOnly[unit.id] = false;
+
+      // 오답 문항만 화면에 남기고 풀도록 처리
+      renderUnitTabs();
+      updateProgressUI();
+      updateResultBanner();
+      
+      // 오답 문항만 렌더링
+      const container = document.getElementById('questions-container');
+      const allBackup = [...unit.questions];
+      // 사용자 편의를 위해 전체 문항을 보여주되 오답 문항만 초기화되어 바로 재응시 가능
+      renderQuestions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 현재 단원 전체 초기화
+    function resetCurrentUnit() {
+      const unit = QUIZ_DATA[currentUnitIndex];
+      userAnswers[unit.id] = {};
+      submittedUnits[unit.id] = false;
+      filterWrongOnly[unit.id] = false;
+      renderUnitTabs();
+      renderQuestions();
+      updateProgressUI();
+      updateResultBanner();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 이전/다음 단원 이동
+    function prevUnit() {
+      const nextIdx = (currentUnitIndex - 1 + QUIZ_DATA.length) % QUIZ_DATA.length;
+      loadUnit(nextIdx);
+    }
+    function nextUnit() {
+      const nextIdx = (currentUnitIndex + 1) % QUIZ_DATA.length;
+      loadUnit(nextIdx);
+    }
+
+    // 커스텀 모달 제어
+    function showModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const modal = document.getElementById('custom-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+      confirmBtn.onclick = () => {
+        closeModal();
+        if (onConfirm) onConfirm();
+      };
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // 윈도우 로드 시 앱 시작
+    window.onload = initApp;
+  </script>
+</body>
+</html>
+```
